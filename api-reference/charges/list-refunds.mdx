@@ -7,6 +7,8 @@ description: List the refunds of a charge, or get one
 
 Returns every refund of a charge, newest first. `:id` accepts the charge id or your `merchantReference`. Each refund has the same fields as the `refund` returned by [Refund Charge](/api-reference/charges/create-refund), including refunds made from the dashboard or by [accepting a dispute](/api-reference/charges/accept-dispute) (`initiatedBy: "dispute_accept"`).
 
+A refund DHMAD made on your behalf, for example when your customer asked DHMAD for their money back and you did not refund them, has `initiatedBy: "admin"`. It moves money like your own refunds: from the payment while DHMAD still holds it, otherwise from your available balance. You receive `charge.refunded` and an email with DHMAD's reason.
+
 `GET /api/v1/charges/:id/refunds/:refundId` returns a single refund as `{ "refund": { … } }`, or **404** when the charge has no refund with that id.
 
 [Get Charge](/api-reference/charges/get-charge) also reports the totals: `amount` (originally paid), `amountRefunded`, `amountRefundable`, and `refundStatus` (`none`, `partial`, or `full`). A charge fully refunded during the hold has `status: "cancelled"`; one refunded after release keeps `status: "completed"` with `refundStatus: "full"`.
