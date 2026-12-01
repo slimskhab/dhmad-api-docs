@@ -73,9 +73,55 @@ data = response.json()
     "id": "507f1f77bcf86cd799439012",
     "email": "dev@example.com",
     "companyName": "Example Corp"
+  },
+  "business": {
+    "id": "507f1f77bcf86cd799439013",
+    "displayName": "Example Corp",
+    "kybStatus": "approved"
+  },
+  "readiness": {
+    "live": {
+      "allowed": true,
+      "verified": true,
+      "graceUntil": null,
+      "blockers": [],
+      "missingBillingFields": []
+    },
+    "charges": {
+      "ready": true,
+      "missing": [],
+      "missingBillingFields": []
+    }
   }
 }
 ```
+
+### With a sandbox key
+
+Sandbox has no business verification: the business it holds is a test copy, so its `kybStatus` stays `none` even when your business is verified in production. A sandbox key's `readiness.live` therefore says nothing about your live account. It has `environment: "sandbox"`, no `blockers` and a `message` saying where to check:
+
+```json
+"readiness": {
+  "live": {
+    "environment": "sandbox",
+    "allowed": null,
+    "verified": null,
+    "graceUntil": null,
+    "blockers": [],
+    "missingBillingFields": [],
+    "message": "Sandbox does not report live readiness: its business is a test copy that is never verified. See your live status in the developer portal (https://developer.dhmad.tn) or call GET https://dhmad.tn/api/v1/me with a live key (sk_live_)."
+  },
+  "charges": {
+    "ready": true,
+    "missing": [],
+    "missingBillingFields": []
+  }
+}
+```
+
+<Note>
+  To see whether your business can go live, open the [developer portal](https://developer.dhmad.tn) or call `GET https://dhmad.tn/api/v1/me` with your `sk_live_` key. Only an admin restriction shows in sandbox: `blockers` is then `["restricted"]` and `allowed` is `false`.
+</Note>
 
 ### Response Fields
 
@@ -129,6 +175,58 @@ data = response.json()
 
 <ParamField response="developer.companyName" type="string">
   Company name associated with the developer account
+</ParamField>
+
+<ParamField response="business.id" type="string">
+  The business linked to your developer account: the seller and payee of your escrows and charges
+</ParamField>
+
+<ParamField response="business.displayName" type="string">
+  Name buyers see at checkout
+</ParamField>
+
+<ParamField response="business.kybStatus" type="string">
+  Business verification: `none`, `pending`, `approved` or `rejected`. Always `none` in sandbox, which has no business verification
+</ParamField>
+
+<ParamField response="readiness.live.allowed" type="boolean|null">
+  Whether this business can use live mode now: verified, or inside a transition window. `null` with a sandbox key
+</ParamField>
+
+<ParamField response="readiness.live.verified" type="boolean|null">
+  Business verification approved and billing details complete. `null` with a sandbox key
+</ParamField>
+
+<ParamField response="readiness.live.graceUntil" type="string|null">
+  End of the transition window (ISO 8601) while the business is not verified yet; otherwise `null`
+</ParamField>
+
+<ParamField response="readiness.live.blockers" type="array">
+  What is still missing for live mode, in the order to do it: `restricted`, `kyc`, `kyb`, `billing`. With a sandbox key, empty unless the account is restricted
+</ParamField>
+
+<ParamField response="readiness.live.missingBillingFields" type="array">
+  Billing details still to fill in (for example `address`, `matriculeFiscal`). Empty with a sandbox key
+</ParamField>
+
+<ParamField response="readiness.live.environment" type="string">
+  Sandbox key only: `sandbox`. Absent with a live key
+</ParamField>
+
+<ParamField response="readiness.live.message" type="string">
+  Sandbox key only: says to check live readiness in the developer portal or with a live key
+</ParamField>
+
+<ParamField response="readiness.charges.ready" type="boolean">
+  Whether this key can create charges now. Always `true` in sandbox unless the account is restricted
+</ParamField>
+
+<ParamField response="readiness.charges.missing" type="array">
+  What stops live charges: `restricted`, `kyc`, `kyb`, `billing`, `redirectUrls`. See [Switching from Sandbox to Production](/guides/sandbox#switching-from-sandbox-to-production)
+</ParamField>
+
+<ParamField response="readiness.charges.missingBillingFields" type="array">
+  Billing details still to fill in before live charges
 </ParamField>
 
 ---
