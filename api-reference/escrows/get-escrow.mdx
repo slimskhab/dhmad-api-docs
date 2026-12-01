@@ -75,6 +75,9 @@ data = response.json()
     },
     "expiresAt": "2024-02-15T10:00:00Z",
     "paidAt": "2024-01-16T09:00:00Z",
+    "paymentHoldUntil": "2024-01-19T09:00:00Z",
+    "fundsReleased": false,
+    "fundsReleasedAt": null,
     "deliveredAt": null,
     "completedAt": null,
     "cancelledAt": null,
@@ -189,7 +192,9 @@ data = response.json()
 <ParamField response="escrow.releasedTotalTnd" type="number">
   Cumulative TND paid out to the seller. On a completed fixed-price escrow this
   includes the remainder released at completion, so it equals everything the
-  seller was paid for the deal.
+  seller is paid for the deal, including money the
+  [72-hour payment hold](/api-reference/escrows/overview#when-the-seller-receives-the-money) still keeps
+  from their balance (see `paymentHoldUntil`).
 </ParamField>
 
 <ParamField response="escrow.reserved" type="number">
@@ -261,6 +266,25 @@ data = response.json()
 
 <ParamField response="escrow.paidAt" type="string|null">
   ISO 8601 timestamp when payment was made, or `null` if not paid
+</ParamField>
+
+<ParamField response="escrow.paymentHoldUntil" type="string">
+  Present while the [72-hour payment hold](/api-reference/escrows/overview#when-the-seller-receives-the-money) runs (ISO 8601): the money
+  reaches the seller no sooner than this, even when the escrow is already
+  `completed`. It is 72 hours after `paidAt`, or after the buyer's latest
+  `add_funds` top-up. Absent once the hold has ended or the money has been
+  released.
+</ParamField>
+
+<ParamField response="escrow.fundsReleased" type="boolean">
+  `true` once the escrow's money has reached the seller's DHMAD balance. A
+  `completed` escrow stays `false` while `paymentHoldUntil` runs. On a
+  progressive-release escrow each period is paid on its own: read its `status`
+  on [List Payout Requests](/api-reference/escrows/list-release-requests).
+</ParamField>
+
+<ParamField response="escrow.fundsReleasedAt" type="string|null">
+  ISO 8601 timestamp when the money reached the seller's DHMAD balance, or `null`
 </ParamField>
 
 <ParamField response="escrow.deliveredAt" type="string|null">

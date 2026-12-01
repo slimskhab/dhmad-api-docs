@@ -25,7 +25,7 @@ Use Checkout Sessions when your integration needs a user to perform one of these
     Redirect the buyer to accept the contract and complete payment.
   </Card>
   <Card title="Complete" icon="check-circle">
-    Redirect the buyer to release funds to the seller. Valid from `paid` or `delivered` — deliver is not required first. **Standard and quick modes.**
+    Redirect the buyer to release funds to the seller. Valid from `paid` or `delivered` — deliver is not required first. The escrow completes at once; the seller receives the money [72 hours after payment](/api-reference/escrows/overview#when-the-seller-receives-the-money) at the earliest. **Standard and quick modes.**
   </Card>
   <Card title="Dispute" icon="alert-triangle">
     Redirect either party to open a dispute on the escrow.
@@ -49,7 +49,7 @@ Use Checkout Sessions when your integration needs a user to perform one of these
     Redirect the **seller** to refund part or all of the remaining ledger balance to the buyer's wallet. Refunding the full remaining balance cancels the escrow. Not available for guest-checkout escrows.
   </Card>
   <Card title="Approve Release" icon="circle-check">
-    Redirect the **client** to approve a payout request on a [progressive-release](/guides/progressive-release) escrow, releasing that billing period now. Pass `metadata.requestId`.
+    Redirect the **client** to approve a payout request on a [progressive-release](/guides/progressive-release) escrow. The billing period is paid to the seller at once, or when the escrow's [72-hour payment hold](/guides/progressive-release#the-72-hour-payment-hold) ends. Pass `metadata.requestId`.
   </Card>
   <Card title="Reject Release" icon="triangle-exclamation">
     Redirect the **client** to reject a payout request. Opens a dispute for that period only; the amount stays reserved and later periods keep running. Pass `metadata.requestId`.

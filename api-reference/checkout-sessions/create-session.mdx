@@ -100,7 +100,7 @@ data = response.json()
   - Targeting the wrong party returns **400** (`CHECKOUT_TARGET_NOT_BUYER` / `CHECKOUT_TARGET_NOT_SELLER`).
 
   **Progressive release actions ([hourly contracts](/guides/progressive-release), paid escrows):**
-  - `approve_release` — **Client only.** Target the buyer's email and pass the payout request in `metadata.requestId`. Releases that period to the seller immediately. Requires action step-up on checkout.
+  - `approve_release` — **Client only.** Target the buyer's email and pass the payout request in `metadata.requestId`. Approves that period: the money reaches the seller at once, or when the escrow's [72-hour payment hold](/api-reference/escrows/overview#when-the-seller-receives-the-money) ends. Requires action step-up on checkout.
   - `reject_release` — **Client only.** Same targeting and `metadata.requestId`. Opens a dispute scoped to that period; the amount stays reserved and later periods keep running. No step-up (no money moves).
   - Both require a progressive-release escrow (created with a `progressiveRelease` object) and a `pending` payout request. The seller never acts on these — payout requests are created by your backend, optionally on the seller's behalf.
 
@@ -109,7 +109,7 @@ data = response.json()
   - **quick** — no contract; `sign_contract` returns 400 (`QUICK_ESCROW_NO_CONTRACT`). Typical flow: `accept_pay`, then buyer `complete`. Seller may call [Deliver Escrow](/api-reference/escrows/deliver-escrow) first; without `completionPolicy` the buyer can `complete` from `paid`. With [delivery confirmation](/guides/completion-policy), `complete` from `paid` returns `DELIVERY_REQUIRED`. With [Quick Escrow with Proof](/guides/quick-escrow-with-proof), use `submit_proof` (seller) and `review_proof` (buyer) while `proofInfo.phase` requires them; early release from `paid` is blocked until proof is accepted. `add_funds` / `refund_funds` apply when `paid` or `delivered`.
   - A [charge](/api-reference/charges/overview) id returns **409** `CHARGE_NOT_AN_ESCROW`. Use the checkout URL from [Create Charge](/api-reference/charges/create-charge).
 
-  **`complete` action:** Buyer releases funds. Valid when escrow status is `paid` or `delivered`, except when [`completionPolicy`](/guides/completion-policy) is set — then deliver is required first (`400 DELIVERY_REQUIRED`). Without that policy the buyer can release early from `paid`. Returns **409** (`PROOF_NOT_ACCEPTED`) for Quick Escrow with Proof when proof is not yet accepted.
+  **`complete` action:** Buyer releases funds. The escrow completes at once; the money reaches the seller no sooner than [72 hours after the buyer paid](/api-reference/escrows/overview#when-the-seller-receives-the-money). Valid when escrow status is `paid` or `delivered`, except when [`completionPolicy`](/guides/completion-policy) is set — then deliver is required first (`400 DELIVERY_REQUIRED`). Without that policy the buyer can release early from `paid`. Returns **409** (`PROOF_NOT_ACCEPTED`) for Quick Escrow with Proof when proof is not yet accepted.
 </ParamField>
 
 <ParamField body="targetUserEmail" type="string" required>

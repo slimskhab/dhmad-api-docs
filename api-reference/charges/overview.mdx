@@ -15,6 +15,7 @@ Use a charge instead of an [escrow](/api-reference/escrows/overview) when you ar
 | Buyer | Unknown until someone pays | Known at creation (`buyerEmail`) |
 | Checkout URL | Public — anyone with the link can pay | Bound to the buyer's email |
 | After payment | Completes immediately; funds held 72h, then released to your wallet | Deliver, then buyer release (or auto-release after `completionDeadlineDays`) |
+| Money reaches the seller | 72 hours after payment, unless the payer opens a dispute | When the buyer releases (or at auto-release), and no sooner than [72 hours after payment](/api-reference/escrows/overview#when-the-seller-receives-the-money) |
 | Refunds | `POST /v1/charges/:id/refunds` (full or partial); `POST /v1/charges/:id/dispute/accept` for a disputed charge | Seller refund via checkout session `refund_funds` |
 | API | `POST /v1/charges`, `GET /v1/charges/:id`, `GET /v1/charges/:id/refunds` | `POST /v1/escrows`, `GET /v1/escrows/:id` |
 | Escrow endpoints | **404** on GET; **409** `CHARGE_NOT_AN_ESCROW` on deliver / reject / update / sessions / contract | Charge ids are hidden from list and get |

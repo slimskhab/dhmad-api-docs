@@ -249,7 +249,11 @@ You can subscribe to the following events:
     The **buyer** released part of a fixed-price escrow and kept the rest
     protected. Not terminal: the escrow stays `paid` / `delivered` with a
     reduced `amount`. Includes `data.partialRelease` and the escrow's
-    `fundedAmount*` / `releasedTotal*` / `remainingAmount*` totals.
+    `fundedAmount*` / `releasedTotal*` / `remainingAmount*` totals. Sent when
+    the slice reaches the seller at once: a slice released within 72 hours of
+    the buyer's last payment waits for the
+    [payment hold](/api-reference/escrows/overview#when-the-seller-receives-the-money)
+    and sends no event.
   </Card>
   <Card title="escrow.release_request.created" icon="clock">
     [Progressive release](/guides/progressive-release): a payout request was
@@ -258,11 +262,14 @@ You can subscribe to the following events:
   </Card>
   <Card title="escrow.release_request.approved" icon="circle-check">
     The client approved a payout request. `escrow.release_request.released`
-    follows once the ledger settles.
+    follows when the money reaches the seller. Not sent when the approval falls
+    inside the escrow's [72-hour payment hold](/guides/progressive-release#the-72-hour-payment-hold):
+    the period stays `approved` and is paid when the hold ends, with no event
+    at approval or payment.
   </Card>
   <Card title="escrow.release_request.auto_approved" icon="hourglass-end">
     The client's review window elapsed with no response, so the period was
-    approved automatically.
+    approved automatically. Not sent inside the 72-hour payment hold.
   </Card>
   <Card title="escrow.release_request.disputed" icon="triangle-exclamation">
     The client rejected a payout request. A dispute scoped to that period is
@@ -273,8 +280,9 @@ You can subscribe to the following events:
     to the seller; any remainder returned to the escrow balance.
   </Card>
   <Card title="escrow.release_request.released" icon="money-bill-transfer">
-    Funds for this period reached the seller's DHMAD balance. The escrow stays
-    open with a reduced balance.
+    Funds for this period reached the seller's DHMAD balance when it was
+    approved. The escrow stays open with a reduced balance. A period the
+    72-hour payment hold put off is paid later without this event.
   </Card>
   <Card title="escrow.balance.exhausted" icon="battery-empty">
     A progressive escrow has no unreserved balance left. Pause tracking and
@@ -367,7 +375,7 @@ On [progressive-release](/guides/progressive-release) escrows, `data.escrow` als
   Live `amount` / `amountTnd` may still show leftover on the document after progressive close; trust `remainingAmount*` = `0` and `refundedTotal*` for the unused return.
 </Note>
 
-The same totals are included on a fixed-price (`quick` / `standard`) escrow once the buyer has released part of the balance early (see `escrow.funds.partially_released` below). Each early release shrinks `amount`, so on completion `amount` is only the remainder. Credit the seller from `releasedTotal*` (everything paid out, including that remainder) and use `fundedAmount*` for what the buyer paid in. For a 580 TND escrow with 290 released early:
+The same totals are included on a fixed-price (`quick` / `standard`) escrow once the buyer has released part of the balance early (see `escrow.funds.partially_released` below). Each early release shrinks `amount`, so on completion `amount` is only the remainder. Credit the seller from `releasedTotal*` (everything paid out, including that remainder) and use `fundedAmount*` for what the buyer paid in. `completed` does not mean the money is in the seller's DHMAD balance yet: it gets there no sooner than [72 hours after the buyer paid](/api-reference/escrows/overview#when-the-seller-receives-the-money). For a 580 TND escrow with 290 released early:
 
 ```json
 {
@@ -1080,7 +1088,7 @@ For `escrow.funds.refunded`, `adjustment.type` is `"refund_funds"` and `performe
 
 ### escrow.funds.partially_released
 
-Sent when the buyer releases part of a fixed-price escrow (a `complete` checkout session for less than the remaining balance). The escrow is **not** closed: it stays `paid` / `delivered`, `amount` / `amountTnd` drop by the released slice, and `escrow.status.updated` (`→ completed`) follows only when the rest is released. Treat a completed `complete` checkout session as "the buyer acted", not "the escrow closed".
+Sent when the buyer releases part of a fixed-price escrow (a `complete` checkout session for less than the remaining balance) and the slice reaches the seller at once. A slice released within 72 hours of the buyer's last payment waits for the [payment hold](/api-reference/escrows/overview#when-the-seller-receives-the-money) and sends no event, neither then nor when it is paid; the `complete` checkout session still completes. The escrow is **not** closed: it stays `paid` / `delivered`, `amount` / `amountTnd` drop by the released slice, and `escrow.status.updated` (`→ completed`) follows only when the rest is released. Treat a completed `complete` checkout session as "the buyer acted", not "the escrow closed".
 
 ```json
 {

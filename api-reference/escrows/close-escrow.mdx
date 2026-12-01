@@ -7,7 +7,7 @@ description: End a progressive-release contract, settling owed periods and refun
 
 End an hourly or recurring **progressive-release** contract. Closing settles what is owed before returning what is not:
 
-1. Approved-but-unpaid periods are released to the seller.
+1. Approved-but-unpaid periods are released to the seller. While the [72-hour payment hold](/guides/progressive-release#the-72-hour-payment-hold) still keeps one from the seller, closing is refused ([`PAYMENT_HOLD_ACTIVE`](#409-conflict)).
 2. The reservation is confirmed empty.
 3. The genuinely unused balance is refunded to the client.
 4. The escrow completes with `completionSource: "progressive_close"`.
@@ -133,6 +133,19 @@ const data = await response.json();
   "error": "Bad Request",
   "code": "SELLER_IDENTITY_REQUIRED",
   "message": "Payout for period timesheet-2026-W13 cannot be settled until the seller completes verification.",
+  "blockingRequestIds": ["timesheet-2026-W13"]
+}
+```
+
+**Payment hold still running**
+
+An approved period is paid no sooner than 72 hours after the client's last payment into the escrow (`paymentHoldUntil` on [Get Escrow](/api-reference/escrows/get-escrow)). DHMAD pays it automatically when the hold ends; close the escrow after that.
+
+```json
+{
+  "error": "Bad Request",
+  "code": "PAYMENT_HOLD_ACTIVE",
+  "message": "Payout for period timesheet-2026-W13 is held until 72 hours after the payment; close the escrow after that.",
   "blockingRequestIds": ["timesheet-2026-W13"]
 }
 ```

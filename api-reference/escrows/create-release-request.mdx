@@ -7,13 +7,13 @@ description: Claim one billing period from a progressive-release escrow
 
 Claim a slice of a funded **progressive-release** escrow — one request per billing period, such as a weekly timesheet on an hourly contract. The escrow must have been created with a `progressiveRelease` object.
 
-You can call this **on the seller's behalf** when your application created the escrow, so the freelancer takes no weekly action. The amount is reserved against the escrow balance immediately, the client is notified, and the request releases automatically once `approvalDeadline` passes unless the client decides first.
+You can call this **on the seller's behalf** when your application created the escrow, so the freelancer takes no weekly action. The amount is reserved against the escrow balance immediately, the client is notified, and the request is approved automatically once `approvalDeadline` passes unless the client decides first.
 
 **What the client can do:**
 
-- **Approve** — the period is released to the seller's DHMAD balance right away (`approve_release` checkout session).
+- **Approve** — the period is approved and paid to the seller's DHMAD balance: at once if the escrow's last payment (the first payment or an `add_funds` top-up) was at least 72 hours ago, otherwise when that [72-hour payment hold](/guides/progressive-release#the-72-hour-payment-hold) ends (`approve_release` checkout session).
 - **Reject** — a dispute is opened for *that period only*. The amount stays reserved and protected while DHMAD reviews it; later periods keep running normally (`reject_release` checkout session).
-- **Nothing** — the request auto-approves and releases at the deadline.
+- **Nothing** — the request auto-approves at the deadline and is paid the same way.
 
 <Note>
   `requestId` is your idempotency key. Repeating a request with the same `requestId` returns the existing one with `200` instead of reserving twice, so an at-least-once weekly job is safe to retry.
@@ -146,7 +146,7 @@ const data = await response.json();
 </ParamField>
 
 <ParamField response="releaseRequest.approvalDeadline" type="string">
-  ISO timestamp. The request auto-approves and releases after this instant unless decided first.
+  ISO timestamp. The request auto-approves after this instant unless decided first. It is then paid to the seller, or when the escrow's 72-hour payment hold ends.
 </ParamField>
 
 <ParamField response="releaseRequest.status" type="string">

@@ -211,11 +211,11 @@ Yes. Use your sandbox API key (`sk_sandbox_*`) and the sandbox base URL. The che
 
 ### What about charges (credits, top-ups, public pay links)?
 
-Use **[POST /charges](/api-reference/charges/create-charge)**. That call already returns a public checkout URL — do not create an escrow checkout session on a charge id (**409** `CHARGE_NOT_AN_ESCROW`). Payment completes and settles in one step. Subscribe to **`charge.status.updated`**. See [Charges](/api-reference/charges/overview).
+Use **[POST /charges](/api-reference/charges/create-charge)**. That call already returns a public checkout URL — do not create an escrow checkout session on a charge id (**409** `CHARGE_NOT_AN_ESCROW`). Payment completes in one step; the money reaches your wallet 72 hours later unless the payer opens a dispute. Subscribe to **`charge.status.updated`**. See [Charges](/api-reference/charges/overview).
 
 ### Can the buyer release funds without the seller delivering?
 
-Yes, for **standard** and **quick** escrows **unless** you set [`completionPolicy`](/guides/completion-policy). After payment (`paid`), the buyer can use a `complete` checkout session to release funds without the seller calling [Deliver Escrow](/api-reference/escrows/deliver-escrow). Deliver is supplementary — it records that the seller marked delivery, but it is not a prerequisite for `complete`.
+Yes, for **standard** and **quick** escrows **unless** you set [`completionPolicy`](/guides/completion-policy). After payment (`paid`), the buyer can use a `complete` checkout session to release funds without the seller calling [Deliver Escrow](/api-reference/escrows/deliver-escrow). Deliver is supplementary — it records that the seller marked delivery, but it is not a prerequisite for `complete`. An early release completes the escrow at once, but it does not pay the seller sooner: the money reaches them no sooner than [72 hours after the buyer paid](/api-reference/escrows/overview#when-the-seller-receives-the-money).
 
 **Exceptions:**
 - [Delivery confirmation](/guides/completion-policy) — `complete` from `paid` returns `DELIVERY_REQUIRED`. Deliver first.

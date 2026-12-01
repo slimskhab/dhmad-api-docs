@@ -15,7 +15,7 @@ A normal quick/standard escrow lets the buyer `complete` from `paid` without a d
 - the seller calls [Deliver Escrow](/api-reference/escrows/deliver-escrow)
 - `completionDeadline` is `deliveredAt + buyerReviewDeadlineHours × 3600000` (exact hours, not calendar days)
 - the buyer may accept immediately or open a dispute **before** that deadline
-- if they stay silent, DHMAD auto-completes and releases funds
+- if they stay silent, DHMAD auto-completes and releases funds (the money reaches the seller no sooner than [72 hours after the buyer paid](/api-reference/escrows/overview#when-the-seller-receives-the-money))
 - there is no `autoComplete` flag — silence always releases
 
 ## Attributes (`POST /v1/escrows`)

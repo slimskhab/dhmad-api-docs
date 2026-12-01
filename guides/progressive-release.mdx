@@ -48,21 +48,32 @@ A normal escrow releases all-or-nothing: the buyer funds it, then `complete` pay
   </Step>
 
   <Step title="The client approves, rejects, or does nothing">
-    - **Approve** (`approve_release` checkout session) — the slice is released to the seller's DHMAD balance immediately.
+    - **Approve** (`approve_release` checkout session) — the period is approved and paid to the seller's DHMAD balance, at once or when the [72-hour payment hold](#the-72-hour-payment-hold) ends.
     - **Reject** (`reject_release` checkout session) — a dispute opens for *that period only*. The amount stays reserved and protected while DHMAD reviews it. Later periods keep running.
-    - **Nothing** — the request auto-approves and releases once `approvalDeadline` passes.
+    - **Nothing** — the request auto-approves once `approvalDeadline` passes and is paid the same way.
 
     DHMAD notifies the client on creation and again before the deadline.
   </Step>
 
   <Step title="Top up when the balance runs low">
-    When no unreserved balance is left, DHMAD emits `escrow.balance.exhausted` and the escrow **stays open**. Pause tracking, prompt the client to top up with an `add_funds` checkout session, and resume. Do not close the contract.
+    When no unreserved balance is left, DHMAD emits `escrow.balance.exhausted` and the escrow **stays open**. Pause tracking, prompt the client to top up with an `add_funds` checkout session, and resume. Do not close the contract. A top-up starts a new [72-hour payment hold](#the-72-hour-payment-hold): periods approved in the 72 hours after it are paid when it ends.
   </Step>
 
   <Step title="Close the contract when the work ends">
-    [Close Escrow](/api-reference/escrows/close-escrow) settles any approved-but-unpaid periods, then refunds the genuinely unused balance and completes the escrow with `completionSource: "progressive_close"`.
+    [Close Escrow](/api-reference/escrows/close-escrow) settles any approved-but-unpaid periods, then refunds the genuinely unused balance and completes the escrow with `completionSource: "progressive_close"`. Closing is refused (`409 PAYMENT_HOLD_ACTIVE`) while the payment hold still keeps an approved period from the seller: close after `paymentHoldUntil`.
   </Step>
 </Steps>
+
+## The 72-hour payment hold
+
+Money paid into the escrow reaches the seller **no sooner than 72 hours after the last payment into it**: the client's first payment, or their latest `add_funds` top-up. It is the same hold as a [charge](/api-reference/charges/overview), and it covers every period paid in that window, including periods the earlier money already funded.
+
+- Approving a period (or letting it auto-approve) works as usual. Inside the hold the period stays `approved`, keeps its reservation, and is paid automatically when the hold ends, usually within 15 minutes.
+- `paymentHoldUntil` on [Get Escrow](/api-reference/escrows/get-escrow) says when the hold ends. It is absent when no hold is running.
+- A period approved inside the hold sends no webhook: neither `escrow.release_request.approved` (or `auto_approved`) when it is approved, nor `escrow.release_request.released` when it is paid. Once `paymentHoldUntil` has passed, read the period's `status` on [List Payout Requests](/api-reference/escrows/list-release-requests) before you tell the freelancer they were paid.
+- [Close Escrow](/api-reference/escrows/close-escrow) is refused with `409 PAYMENT_HOLD_ACTIVE` while a held period is waiting. Close after `paymentHoldUntil`.
+
+On a contract funded once and billed weekly, the hold has usually ended before the first period is approved. It matters when a period is approved within 72 hours of a payment: daily billing, or a top-up just before an approval. Ask the client to top up at least 72 hours before the next period closes.
 
 ## Remaining vs funded
 
@@ -123,10 +134,10 @@ Subscribe to these to keep your own records in step:
     A payout request was created and the amount reserved. The client has been notified.
   </Card>
   <Card title="escrow.release_request.approved" icon="circle-check">
-    The client approved the period.
+    The client approved the period. Not sent when the approval falls inside the [72-hour payment hold](#the-72-hour-payment-hold).
   </Card>
   <Card title="escrow.release_request.auto_approved" icon="hourglass-end">
-    The review window elapsed with no response, so the period was approved automatically.
+    The review window elapsed with no response, so the period was approved automatically. Not sent inside the 72-hour payment hold.
   </Card>
   <Card title="escrow.release_request.disputed" icon="triangle-exclamation">
     The client rejected the period. A scoped dispute is open; the amount stays reserved.
@@ -135,7 +146,7 @@ Subscribe to these to keep your own records in step:
     DHMAD resolved a disputed period. `awardedTnd` is what went to the seller.
   </Card>
   <Card title="escrow.release_request.released" icon="money-bill-transfer">
-    Funds reached the seller's DHMAD balance for this period.
+    Funds reached the seller's DHMAD balance for this period when it was approved. A period the [72-hour payment hold](#the-72-hour-payment-hold) put off is paid later without this event.
   </Card>
   <Card title="escrow.balance.exhausted" icon="battery-empty">
     No unreserved balance remains. Pause tracking and prompt a top-up; the escrow stays open.

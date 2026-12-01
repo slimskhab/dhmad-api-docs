@@ -48,7 +48,7 @@ We provide an **interactive API Explorer** (Swagger UI) in the [Developer Portal
 
 ### Escrows
 
-- **[Overview](/api-reference/escrows/overview)** — Introduction to escrows, [modes](/api-reference/escrows/overview#escrow-modes) (standard, quick), auto-release after deliver (`completionDeadlineDays` 3–14), [Quick Escrow with Proof](/guides/quick-escrow-with-proof), statuses, and lifecycle
+- **[Overview](/api-reference/escrows/overview)** — Introduction to escrows, [modes](/api-reference/escrows/overview#escrow-modes) (standard, quick), auto-release after deliver (`completionDeadlineDays` 3–14), [Quick Escrow with Proof](/guides/quick-escrow-with-proof), statuses, lifecycle, and [when the seller receives the money](/api-reference/escrows/overview#when-the-seller-receives-the-money) (72-hour payment hold)
 - `POST /escrows` - [Create a new escrow](/api-reference/escrows/create-escrow)
 - `GET /escrows` - [List escrows](/api-reference/escrows/list-escrows) (with pagination and filters)
 - `GET /escrows/:id` - [Get escrow details](/api-reference/escrows/get-escrow)
@@ -61,7 +61,7 @@ We provide an **interactive API Explorer** (Swagger UI) in the [Developer Portal
 
 ### Charges
 
-A [charge](/api-reference/charges/overview) is a public payment link for **your** business (credits, top-ups, one-off sales). There is no `buyerEmail`: anyone with the URL can pay, and payment completes and settles immediately.
+A [charge](/api-reference/charges/overview) is a public payment link for **your** business (credits, top-ups, one-off sales). There is no `buyerEmail`: anyone with the URL can pay, and payment completes immediately; the money reaches your wallet 72 hours later unless the payer opens a dispute.
 
 - **[Overview](/api-reference/charges/overview)** — Charge vs escrow, `merchantReference` vs `receiptEmail`, idempotency
 - `POST /charges` - [Create a charge](/api-reference/charges/create-charge) — returns a public checkout URL

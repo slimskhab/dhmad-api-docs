@@ -86,7 +86,7 @@ Add **`progressiveRelease`** when the total is known up front but the work arriv
 - Include a `progressiveRelease` object on creation (presence is the opt-in; do not send `enabled`), optionally with `autoApproveHours` (the client's review window). Composes with `standard` or `quick` mode. Not available on [charges](/api-reference/charges/overview).
 - The escrow stays `paid` across many payouts. Your backend claims each billing period with **[Create Payout Request](/api-reference/escrows/create-release-request)** — send face `amount` + `currency` or ledger `amountTnd`. You may do this on the seller's behalf, so the freelancer takes no weekly action.
 - GET and balance webhooks expose **face + TND** progressive balances (`availableForRelease` / `reserved` / `releasedTotal` and `*Tnd` counterparts) plus stable `fundedAmount*` — do not invent face amounts with `tnd / fxRateUsed`. On terminal status, float fields are forced to `0`.
-- The client approves (`approve_release`), rejects (`reject_release`, which opens a dispute for that period only), or does nothing — in which case the period releases automatically at its deadline.
+- The client approves (`approve_release`), rejects (`reject_release`, which opens a dispute for that period only), or does nothing — in which case the period is approved automatically at its deadline. An approved period reaches the seller once the escrow's [72-hour payment hold](#when-the-seller-receives-the-money) has ended.
 - Top up the same escrow with `add_funds`; a zero balance emits `escrow.balance.exhausted` and leaves the escrow **open**.
 - End the contract with **[Close Escrow](/api-reference/escrows/close-escrow)**, which settles owed periods and refunds the unused balance.
 
@@ -101,7 +101,7 @@ Optional **`completionDeadlineDays`** on [Create Escrow](/api-reference/escrows/
 - Integer, platform bounds **3–14** days (default **7** when omitted).
 - Frozen on the escrow at creation and returned on GET as `completionDeadlineDays`.
 - When the seller calls [Deliver](/api-reference/escrows/deliver-escrow), `completionDeadline` is set to `deliveredAt + completionDeadlineDays`.
-- If the buyer stays silent, the escrow auto-completes and funds are released. An open dispute pauses the timer.
+- If the buyer stays silent, the escrow auto-completes and the money is released to the seller (no sooner than [72 hours after the last payment](#when-the-seller-receives-the-money)). An open dispute pauses the timer.
 - Progressive-release creates reject the field (`400`). Cannot be combined with `completionPolicy` (`400`). [Charges](/api-reference/charges/overview) never enter `delivered` and do not use this window.
 
 ### Mode comparison
@@ -144,12 +144,34 @@ Escrows progress through the following statuses:
     Service/product delivered. Waiting for buyer to confirm completion, or for the auto-release deadline.
   </Card>
   <Card title="completed" icon="circle-check">
-    Transaction completed successfully. Funds released to seller.
+    Transaction completed. The money is released to the seller no sooner than 72 hours after the buyer paid — see [When the seller receives the money](#when-the-seller-receives-the-money).
   </Card>
   <Card title="cancelled" icon="x">
     Escrow was cancelled. Funds returned to buyer if payment was made.
   </Card>
 </CardGroup>
+
+## When the seller receives the money
+
+Money paid into an escrow reaches the seller's DHMAD balance **no sooner than 72 hours after the buyer paid**, the same hold as a [charge](/api-reference/charges/overview). When the buyer adds money later (`add_funds`), the 72 hours run again from that last payment, for every payout after it.
+
+The hold changes when the money moves, not what the parties can do:
+
+- The buyer can still `complete`, or release part of the balance, at any time, and the escrow still auto-completes at its deadline. The escrow becomes `completed` at once; only the money waits.
+- On a [progressive-release](/guides/progressive-release) escrow the client can still approve a period at any time, and periods still auto-approve at their deadline. The period becomes `approved` at once, and `released` when the money reaches the seller.
+- When the hold ends, DHMAD pays the seller automatically, usually within 15 minutes. Neither you nor the buyer has anything to do.
+
+So `completed` (or an `approved` period) does not mean the seller has the money yet. Before you tell the seller they have been paid, check:
+
+| What you need | Where to read it |
+| --- | --- |
+| When the money will reach the seller | `paymentHoldUntil` on [Get Escrow](/api-reference/escrows/get-escrow), present while the hold runs |
+| Whether a fixed-price escrow's money has reached the seller | `fundsReleased` and `fundsReleasedAt` on Get Escrow |
+| Whether a period's money has reached the seller | The period's `status` (`released`) and `releasedAt` on [List Payout Requests](/api-reference/escrows/list-release-requests) |
+
+<Note>
+  `escrow.status.updated` (`completed`) is sent when the escrow completes, not when the money reaches the seller. A payout period or partial release made during the hold sends no webhook, neither when it is approved nor when it is paid, so read the escrow once `paymentHoldUntil` has passed.
+</Note>
 
 ## Buyer Handling
 
@@ -196,12 +218,12 @@ For actions that require user interaction, use [Checkout Sessions](/api-referenc
 - **Accept & Pay** — Buyer reviews and pays for the escrow (all modes)
 - **Submit proof** — Seller uploads purchase/shipment proof ([Quick Escrow with Proof](/guides/quick-escrow-with-proof) only)
 - **Review proof** — Buyer accepts proof or requests corrections (proof escrows only)
-- **Complete** — Buyer releases funds. Valid when escrow is `paid` or `delivered`, except when [`completionPolicy`](/guides/completion-policy) is set (deliver required first). Not used on [charges](/api-reference/charges/overview).
+- **Complete** — Buyer releases funds: the escrow completes at once, and the money reaches the seller [72 hours after payment](#when-the-seller-receives-the-money) at the earliest. Valid when escrow is `paid` or `delivered`, except when [`completionPolicy`](/guides/completion-policy) is set (deliver required first). Not used on [charges](/api-reference/charges/overview).
 - **Dispute** — User opens a dispute
 - **Request cancellation** — Buyer requests cancellation (**paid** or **delivered**; buyer email only)
 - **Cancel escrow** — Seller cancels immediately (**paid** or **delivered**; seller email only)
 - **Reject / accept cancellation** — Seller responds to a pending buyer cancellation request (seller email)
-- **Approve release** — Client approves a payout request, releasing that period now ([progressive release](/guides/progressive-release) only; buyer email, `metadata.requestId` required)
+- **Approve release** — Client approves a payout request; the period is paid to the seller at once, or when the [72-hour payment hold](#when-the-seller-receives-the-money) ends ([progressive release](/guides/progressive-release) only; buyer email, `metadata.requestId` required)
 - **Reject release** — Client rejects a payout request, opening a dispute for that period only (progressive release only; buyer email, `metadata.requestId` required)
 
 ---
