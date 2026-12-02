@@ -102,6 +102,24 @@ charge = response.json()['charge']
 
 ## Request Body
 
+Field names are camelCase, spelled exactly as listed below. A field that is a misspelling of one of them, such as `enable_payment_methods`, `redirect_url`, `fee_bearer` or `ReceiptEmail`, is rejected with **400** and a message naming the right field, so a setting you meant to send is never silently dropped:
+
+```json
+{
+  "error": "Bad Request",
+  "code": "VALIDATION_ERROR",
+  "message": "Unknown field enable_payment_methods. Did you mean enabledPaymentMethods?",
+  "details": [
+    {
+      "field": "enable_payment_methods",
+      "message": "Unknown field enable_payment_methods. Did you mean enabledPaymentMethods?"
+    }
+  ]
+}
+```
+
+Other unknown fields are ignored. Put your own data in `metadata`.
+
 <ParamField body="title" type="string" required>
   What the payer is paying for. Shown on checkout and on the receipt.
 </ParamField>
@@ -179,7 +197,7 @@ Calling this endpoint again with a `merchantReference` you already used returns 
 
 | Status | When |
 |---|---|
-| **400** | Invalid body, `redirectUrl` not allowed or not HTTPS, or the amount is below the minimum. |
+| **400** | Invalid body, a misspelled field name (`VALIDATION_ERROR`, see [Request Body](#request-body)), `redirectUrl` not allowed or not HTTPS, or the amount is below the minimum. |
 | **403** | The developer account has no business account, or the business has not passed KYB in live mode. |
 | **429** | Daily escrow/charge creation limit reached. |
 | **502** | Currency conversion failed. Retry, or charge in TND. |
