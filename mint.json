@@ -142,6 +142,7 @@
         "guides/completion-policy",
         "guides/progressive-release",
         "guides/kyc-for-marketplaces",
+        "guides/multi-seller-marketplaces",
         "guides/oauth-setup",
         "guides/checkout-sessions",
         "guides/api-keys",
@@ -155,7 +156,7 @@
       "pages": [
         "developer-portal/overview",
         "developer-portal/account-setup",
-        "developer-portal/associating-accounts",
+        "developer-portal/business-account",
         "developer-portal/signature-management"
       ]
     }
@@ -164,5 +165,11 @@
     "twitter": "https://twitter.com/dhmad",
     "github": "https://github.com/dhmad",
     "linkedin": "https://www.linkedin.com/company/dhmad"
-  }
+  },
+  "redirects": [
+    {
+      "source": "/developer-portal/associating-accounts",
+      "destination": "/developer-portal/business-account"
+    }
+  ]
 }

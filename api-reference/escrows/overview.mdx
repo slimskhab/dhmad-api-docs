@@ -18,9 +18,9 @@ Escrows are secure transactions where funds are held until both parties agree th
 
 For critical actions that require user interaction (signing contracts, paying, completing, disputes, and cancellation flows), use **[Checkout Sessions](/api-reference/checkout-sessions/overview)** to redirect users to dhmad.tn.
 
-<Warning>
-  Your developer account must be associated with a user account to create escrows (unless you provide a `sellerEmail`). The associated user account must have email verification completed.
-</Warning>
+<Info>
+  Without `sellerEmail`, your developer account's [business](/developer-portal/business-account) is the seller. With `sellerEmail`, the seller is that DHMAD user (or an invitation to register), and you can take a developer fee. See [Multi-seller Marketplaces](/guides/multi-seller-marketplaces).
+</Info>
 
 ## Escrow Modes
 
@@ -42,7 +42,7 @@ Merchant checkout (credits, top-ups, public pay links) is **[POST /charges](/api
 - Set `mode: "standard"` (default) with `contractTerms`.
 - A contract is automatically created; both parties must sign before the buyer can pay.
 - Checkout actions: `sign_contract` → `accept_pay` → `complete`. Seller may call [Deliver Escrow](/api-reference/escrows/deliver-escrow) first. Without `completionPolicy` that step is **optional** — the buyer can `complete` from `paid` (early release).
-- Provide `sellerEmail` when the seller is a third party, or omit it to use your associated user as seller.
+- Provide `sellerEmail` when the seller is a third party, or omit it to make your business the seller.
 - Optional `feeBearer` (`"seller"` default, or `"buyer"`) controls who pays platform and developer fees — see [Create Escrow](/api-reference/escrows/create-escrow#fee-bearer-feebearer).
 
 **State flow:** `pending` → `paid` → (`delivered`, optional) → `completed`. Buyer `complete` is valid from `paid` or `delivered`.

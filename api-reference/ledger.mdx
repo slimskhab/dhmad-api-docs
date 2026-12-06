@@ -3,11 +3,7 @@ title: Balance API
 description: Get account balance information
 ---
 
-The Balance API provides access to your account balance information.
-
-<Warning>
-  Your developer account must be associated with a user account to access balance information. You can associate your account in the [developer dashboard](https://developer.dhmad.tn/dashboard).
-</Warning>
+The Balance API returns the balance of your developer account's [business](/developer-portal/business-account): sales proceeds from escrows and charges where your business is the seller, and the developer fees you earn.
 
 ## Get Balance
 
@@ -82,5 +78,5 @@ data = response.json()
 ---
 
 <Info>
-  The balance returned is for the user account associated with your developer account. Make sure your developer account is properly associated before using this endpoint.
+  The balance returned is your business's balance, not the personal balance of the DHMAD account that owns it. Sandbox keys return the sandbox business's test balance.
 </Info>

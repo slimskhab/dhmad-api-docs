@@ -1,0 +1,70 @@
+---
+title: Your Business Account
+description: How your developer account is tied to a business you own, who can sign in, and what live mode needs
+---
+
+Every developer account belongs to a business account on DHMAD, and that business is owned by the DHMAD account you signed up with. The link is made when you [create your developer account](/developer-portal/account-setup).
+
+<Note>
+  Developer accounts used to be approved by DHMAD and then associated with a user account by email. That flow no longer exists: there is nothing to associate. Your developer account acts as its business, and the business owner is the person who signs in.
+</Note>
+
+## What your business is used for
+
+- **Seller of your own escrows.** When you create an escrow without `sellerEmail`, your business is the seller.
+- **Payee of your charges.** Money from [charges](/api-reference/charges/overview) goes to your business.
+- **Receiver of your developer fees.** The `developerFeePercentage` you set on an escrow with a third-party seller is credited to your business when the escrow's money is released. See [Create Escrow](/api-reference/escrows/create-escrow).
+- **Your balance.** [Get Balance](/api-reference/ledger) returns your business's balance: commissions and sales proceeds.
+- **Your name at checkout.** Buyers see the business's public name.
+
+Company details, KYB documents, billing details, signature and payouts are managed on dhmad.tn, in **Business settings**. The portal's **Business** page shows them and links there.
+
+## Who can sign in
+
+Only the business owner, the DHMAD account that created the developer account, can sign in to the developer portal. **Settings** shows this account as the owner. Other members of the business cannot open the developer account. If another DHMAD account signs up, it gets a developer account and business of its own.
+
+On the live side, changes that create or reveal a secret (creating or regenerating a live API key, OAuth client secrets, webhook URLs) also ask the owner to confirm with their DHMAD passkey, an emailed code or their authenticator app.
+
+To move the developer account to another business, contact support@dhmad.tn. It cannot be changed from the portal.
+
+## Which escrows your API keys can reach
+
+Your API keys can read and act on:
+
+- escrows created with your API keys;
+- escrows where your business is the seller;
+- escrows where the business owner's DHMAD account is the buyer or the seller.
+
+Your webhooks receive events for the same escrows. Other escrows return **403 Forbidden**.
+
+## Going live
+
+Sandbox is open to every developer account. Live mode (`sk_live_` keys, live API calls and webhooks, charges and payouts) needs a verified business:
+
+1. **Identity verification (KYC)** of the business owner on dhmad.tn. It comes before KYB.
+2. **KYB approved.** Submit the company details and documents in Business settings on dhmad.tn. DHMAD reviews them.
+3. **Billing details complete.** The billing address and, for a business in Tunisia, a valid matricule fiscal (a tax or VAT ID for a business abroad).
+
+Companies, individuals with a tax ID and auto-entrepreneurs can all go live once verified. The portal's **Business** page lists the steps still missing.
+
+Until the business is verified, creating a live key is refused, and a live key returns **403** on every call:
+
+```json
+{
+  "error": "Forbidden",
+  "code": "BUSINESS_VERIFICATION_REQUIRED",
+  "message": "Verify your business to use live mode. Sandbox stays available while you complete verification.",
+  "blockers": ["kyb", "billing"]
+}
+```
+
+`blockers` lists what is still missing: `kyc`, `kyb`, `billing`. If DHMAD has suspended the account, the code is `LIVE_ACCESS_RESTRICTED` with `blockers: ["restricted"]`, and sandbox keys stop working too.
+
+To check from your code, call [Account Information](/api-reference/payments) (`GET /me`) with a live key: `readiness.live` gives the same answer. Accounts that had live access before verification was required may have a transition window until `readiness.live.graceUntil`.
+
+## Related
+
+- [Create Your Developer Account](/developer-portal/account-setup)
+- [API Keys](/guides/api-keys)
+- [Sandbox](/guides/sandbox)
+- [Multi-seller Marketplaces](/guides/multi-seller-marketplaces)

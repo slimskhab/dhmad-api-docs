@@ -142,7 +142,7 @@ const data = await response.json();
 ---
 
 <Warning>
-  Only the **buyer** can reject delivery. Your developer account must be associated with the buyer's user account. If you are the seller, you cannot call this endpoint.
+  Only the **buyer** can reject delivery. You can call it for escrows created with your API keys (on the buyer's behalf) and escrows where the business owner's DHMAD account is the buyer. If you are the seller, you cannot call this endpoint.
 </Warning>
 
 <Info>

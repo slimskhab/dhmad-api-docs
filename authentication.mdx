@@ -97,11 +97,9 @@ API keys follow this format:
   Use each key only with its matching environment. A live key on the sandbox API (or a sandbox key on the production API) returns `401 Unauthorized`.
 </Warning>
 
-## Account Association
+## Your Business Account
 
-<Warning>
-  Most API operations require your developer account to be associated with a user account (e.g., checking balance, listing escrows, getting escrow details). The `GET /me` endpoint works without association. Creating escrows with `sellerEmail` also does not require association. You can associate your account in the [developer dashboard](https://developer.dhmad.tn/dashboard).
-</Warning>
+Your API keys act as your developer account's [business](/developer-portal/business-account): it is the seller when you create an escrow without `sellerEmail`, the payee of your charges and the receiver of your developer fees. There is no user account to associate. Sandbox keys work as soon as you [create your developer account](/developer-portal/account-setup). Live keys need a [verified business](/developer-portal/business-account#going-live).
 
 ## Security Best Practices
 
@@ -135,16 +133,18 @@ If your API key is missing or invalid, you'll receive a 401 error:
 
 ### 403 Forbidden
 
-If your API key is valid but your developer account is not associated with a user account:
+If you use a live key while your business is not verified yet:
 
 ```json
 {
   "error": "Forbidden",
-  "message": "Developer account must be associated with a user account to use this endpoint. Please associate your account in the developer dashboard."
+  "code": "BUSINESS_VERIFICATION_REQUIRED",
+  "message": "Verify your business to use live mode. Sandbox stays available while you complete verification.",
+  "blockers": ["kyb", "billing"]
 }
 ```
 
-**Solution**: Associate your developer account with a user account in the [developer dashboard](https://developer.dhmad.tn/dashboard).
+**Solution**: Complete the steps in `blockers` (see [Going live](/developer-portal/business-account#going-live)), and keep building with a sandbox key meanwhile.
 
 ## Rate Limiting
 
@@ -170,7 +170,7 @@ curl -X GET https://dhmad.tn/api/v1/balance \
 If successful, you'll receive your account balance. If not, check that:
 - Your API key is correct
 - The key is active (not revoked)
-- Your developer account is associated with a user account
+- For a live key, your business is verified ([Going live](/developer-portal/business-account#going-live))
 
 ---
 

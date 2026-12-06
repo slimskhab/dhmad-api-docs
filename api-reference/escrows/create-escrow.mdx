@@ -16,7 +16,7 @@ For merchant checkout (credits, top-ups, public pay links) use **[POST /charges]
 
 For hourly or recurring work, add **`progressiveRelease`** to `standard` or `quick` mode so one funded escrow pays out per billing period — see [Progressive Release](/guides/progressive-release).
 
-**Developer fee** is only for when the seller is a third party (not your associated account); you can set a developer fee percentage so that a portion of the transaction is credited to your associated user account when the escrow completes.
+**Developer fee** is for escrows where the seller is a third party (you pass `sellerEmail`). Set `developerFeePercentage` and that share of the deal is credited to your developer account's [business](/developer-portal/business-account) when the escrow's money is released. Building a marketplace with many sellers? See [Multi-seller Marketplaces](/guides/multi-seller-marketplaces).
 
 ## Fee bearer (`feeBearer`)
 
@@ -31,7 +31,7 @@ Use `buyerFundingTnd` (returned on create/get) when sizing wallet locks, checkou
 
 <RequestExample>
 ```bash cURL
-# Standard mode — you are the seller with auto-sign (omit sellerEmail)
+# Standard mode — your business is the seller, with auto-sign (omit sellerEmail)
 curl -X POST https://dhmad.tn/api/v1/escrows \
   -H "Authorization: Bearer sk_live_your_api_key_here" \
   -H "Content-Type: application/json" \
@@ -195,7 +195,7 @@ For **quick** mode, `contract` is `null`.
 </ParamField>
 
 <ParamField body="sellerEmail" type="string" required={false}>
-  Email of the seller. If omitted, your developer account's associated user account is used as the seller. If provided, the seller is that user or an invite.
+  Email of the seller. If omitted, your developer account's [business](/developer-portal/business-account) is the seller. If provided, the seller is the DHMAD user with that email, or an invitation to register when there is none. An existing seller must have verified their email (**400** otherwise).
 </ParamField>
 
 <ParamField body="mode" type="string" required={false}>
@@ -231,11 +231,11 @@ For **quick** mode, `contract` is `null`.
 </ParamField>
 
 <ParamField body="autoSign" type="boolean" required={false}>
-  Default `false`. If true, the contract is automatically signed by the seller using the signature configured in the developer dashboard. Requires a signature to be set up first. Auto-sign is only available when you are the seller (**omit** `sellerEmail` so your associated user account is used). Do not combine `autoSign: true` with `sellerEmail`. Not applicable for `"quick"` mode.
+  Default `false`. If true, the contract is signed at creation for your business as the seller. Only available when your business is the seller (**omit** `sellerEmail`); do not combine `autoSign: true` with `sellerEmail`. The business needs a [signature](/developer-portal/signature-management) and **API auto-sign** turned on (developer portal → **Business**). Not applicable for `"quick"` mode.
 </ParamField>
 
 <ParamField body="developerFeePercentage" type="number" required={false}>
-  Optional percentage (0–25) of the escrow amount, credited to your developer account's associated user when the escrow's money is released, together with the seller's payout: no sooner than [72 hours after the buyer paid](/api-reference/escrows/overview#when-the-seller-receives-the-money), even if the escrow completes earlier. **Only allowed when the seller is a third party** (not your associated user account). Not allowed when the seller is your associated account (whether you omit `sellerEmail` or pass that same email); if violated, the API returns **400**. Default is **0**. When `feeBearer` is `"seller"` (default), this amount is deducted from the seller's payout (in addition to the platform fee). When `feeBearer` is `"buyer"`, it is included in the buyer's funding instead. If you set a value greater than 0, your developer account **must be associated with a user account** in the developer dashboard; otherwise the request returns **403 Forbidden**.
+  Optional percentage (0–25) of the escrow amount, credited to your developer account's [business](/developer-portal/business-account) when the escrow's money is released, together with the seller's payout: no sooner than [72 hours after the buyer paid](/api-reference/escrows/overview#when-the-seller-receives-the-money), even if the escrow completes earlier. It shows in your business balance ([Get Balance](/api-reference/ledger)). **Only allowed when the seller is a third party**, that is when you pass `sellerEmail`. When you omit `sellerEmail`, your business is the seller and a developer fee returns **400**. Default is **0**. When `feeBearer` is `"seller"` (default), this amount is deducted from the seller's payout (in addition to the platform fee). When `feeBearer` is `"buyer"`, it is included in the buyer's funding instead.
 </ParamField>
 
 <ParamField body="fulfillmentPolicy" type="object" required={false}>
@@ -315,7 +315,7 @@ See the [Completion Policy guide](/guides/completion-policy).
 </ParamField>
 
 <ParamField response="developerFee" type="number">
-  Developer commission amount in TND (calculated from `developerFeePercentage`). Credited to the developer's associated user account when funds are released.
+  Developer commission amount in TND (calculated from `developerFeePercentage`). Credited to the developer account's business when the escrow's money is released.
 </ParamField>
 
 <ParamField response="developerFeePercentage" type="number">
@@ -355,58 +355,82 @@ When `mode` is `"quick"` and `contractTerms` is provided:
 }
 ```
 
-### 400 Bad Request – Developer fee when seller is your associated account
+### 400 Bad Request – Developer fee when your business is the seller
 
-When `developerFeePercentage` is greater than 0 and the seller (resolved from the request) is your developer account's associated user:
+When `developerFeePercentage` is greater than 0 and you omitted `sellerEmail` (your business is the seller):
 
 ```json
 {
   "error": "Bad Request",
-  "message": "Developer fee is not allowed when the seller is your associated user account. Use developerFeePercentage only when the seller is a third party (different from your associated account)."
+  "message": "Developer fee is not allowed when the seller is your business account. Use developerFeePercentage only when the seller is a third party."
 }
 ```
 
-Omit `developerFeePercentage` or set it to 0 when you are the seller (or when the seller email is your associated account).
+Omit `developerFeePercentage` or set it to 0 when your business is the seller.
 
 ### 400 Bad Request – Auto-sign not allowed
 
-When `autoSign` is `true` but the seller is not your associated user account (for example, you provided `sellerEmail` for a third party, or the seller has not registered yet):
+When `autoSign` is `true` but you passed `sellerEmail`:
 
 ```json
 {
   "error": "Bad Request",
-  "message": "Auto-sign is only available when you are the seller (omit sellerEmail). When specifying a sellerEmail, the seller must sign the contract themselves."
+  "message": "Auto-sign is only available when your business is the seller (omit sellerEmail)."
 }
 ```
 
-Other auto-sign failures return **400** with messages such as:
+Other auto-sign failures also return **400**:
 
-- No signature configured in the developer dashboard.
-- Developer account not associated with a user account (when `sellerEmail` was provided for a third party).
-- `sellerEmail` refers to a user who has not registered yet (seller must sign after registering).
+- `"Auto-sign is not enabled for this business. Enable apiAutoSignEnabled in the developer dashboard."` Turn on **API auto-sign** on the developer portal's **Business** page.
+- `"Auto-sign is enabled but no signature is configured. Please set up your business signature first."` Add a [signature](/developer-portal/signature-management) for the business.
 
-When you are the seller, omit `sellerEmail`, set up your signature in the [Developer Dashboard](https://developer.dhmad.tn/dashboard), and ensure your developer account is associated with your DHMAD user account.
+A third-party seller always signs the contract themselves, through a `sign_contract` [checkout session](/api-reference/checkout-sessions/create-session).
 
-### 403 Forbidden – Developer fee without associated user
+### 400 Bad Request – Seller email not verified
 
-If you send `developerFeePercentage` greater than 0 and your developer account has no associated user account:
+When `sellerEmail` belongs to a DHMAD user who has not verified their email:
+
+```json
+{
+  "error": "Bad Request",
+  "message": "Seller email verification required before creating escrows"
+}
+```
+
+### 403 Forbidden – No business account
+
+Every developer account created by [signing in with DHMAD](/developer-portal/account-setup) has a business. An older developer account without one is refused when it sets a developer fee or creates an escrow without `sellerEmail`:
 
 ```json
 {
   "error": "Forbidden",
-  "message": "Developer account must be associated with a user account to collect developer fees. Please associate your account in the developer dashboard."
+  "message": "Developer account must have a linked business account to collect developer fees."
 }
 ```
-
-Associate your developer account with a user account in the [Developer Dashboard](https://developer.dhmad.tn/dashboard) to collect developer fees.
-
-### 403 Forbidden – No seller and no associated user
-
-If you omit `sellerEmail` and your developer account has no associated user:
 
 ```json
 {
   "error": "Forbidden",
-  "message": "Developer account must be associated with a user account to create escrows. Please associate your account in the developer dashboard."
+  "message": "Developer account must have a linked business account to create escrows as yourself."
+}
+```
+
+Contact support@dhmad.tn to have a business linked to the developer account.
+
+### 403 Forbidden – Business not verified for live mode
+
+A live key (`sk_live_`) returns **403** with `code: "BUSINESS_VERIFICATION_REQUIRED"` until your business is verified. See [Going live](/developer-portal/business-account#going-live).
+
+### 429 Too Many Requests – Daily limit
+
+A developer account can create **10** escrows a day by default, and the charges it creates count toward the same limit. DHMAD raises the limit on request: write to support@dhmad.tn.
+
+```json
+{
+  "error": "Rate Limit Exceeded",
+  "message": "You have reached your daily limit of 10 escrows. You can create more escrows tomorrow.",
+  "limit": 10,
+  "count": 10,
+  "remaining": 0
 }
 ```

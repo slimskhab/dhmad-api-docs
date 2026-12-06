@@ -93,16 +93,29 @@ All error responses follow this format:
 
 ### 403 Forbidden
 
-**Account Not Associated**
+**Business Not Verified (live keys)**
 
 ```json
 {
   "error": "Forbidden",
-  "message": "Developer account must be associated with a user account to use this endpoint"
+  "code": "BUSINESS_VERIFICATION_REQUIRED",
+  "message": "Verify your business to use live mode. Sandbox stays available while you complete verification.",
+  "blockers": ["kyb", "billing"]
 }
 ```
 
-**Solution**: Associate your developer account with a user account in the dashboard.
+**Solution**: Complete the steps listed in `blockers`. See [Going live](/developer-portal/business-account#going-live). If `code` is `LIVE_ACCESS_RESTRICTED`, DHMAD has suspended the account: contact support@dhmad.tn.
+
+**Not Your Escrow**
+
+```json
+{
+  "error": "Forbidden",
+  "message": "You do not have access to this escrow. You can only access escrows created by your developer account, where your business is the seller, or where you are a party."
+}
+```
+
+**Solution**: Your keys reach escrows created with your keys, escrows where your business is the seller, and escrows where the business owner's DHMAD account is the buyer or seller.
 
 **API Key Permission Required**
 

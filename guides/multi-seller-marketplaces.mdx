@@ -1,0 +1,88 @@
+---
+title: Multi-seller Marketplaces
+description: Pay many sellers through DHMAD escrow and take a commission on each sale
+---
+
+If your platform connects buyers with many sellers (a marketplace, a freelance platform, a classifieds site), you create the escrows for your sellers and take your commission through the developer fee. Your platform needs one [developer account](/developer-portal/account-setup). Your sellers don't need developer accounts.
+
+| Who | What they need | Where their money goes |
+| --- | --- | --- |
+| Your platform | One developer account and its [business](/developer-portal/business-account) | Your commissions reach your business balance |
+| Each seller | A DHMAD account with the email you send as `sellerEmail` | Their share reaches their DHMAD balance, which they withdraw |
+| Each buyer | Nothing beforehand: they pay on DHMAD checkout | |
+
+Sellers must have verified their identity before their escrow can be delivered or completed. The buyer can pay before that. To verify sellers during your own onboarding, before they join DHMAD, use the [Identity Verifications API](/guides/kyc-for-marketplaces).
+
+## One escrow per seller
+
+Create one escrow for each seller, with `sellerEmail` and `developerFeePercentage`. A cart with items from three sellers is three escrows.
+
+```bash
+curl -X POST https://sandbox.dhmad.tn/api/v1/escrows \
+  -H "Authorization: Bearer sk_sandbox_your_api_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Order 1042: handmade lamp",
+    "amount": 180,
+    "currency": "TND",
+    "buyerEmail": "buyer@example.com",
+    "sellerEmail": "seller-a@example.com",
+    "mode": "quick",
+    "developerFeePercentage": 8,
+    "feeBearer": "seller"
+  }'
+```
+
+- **`sellerEmail`**: the seller's DHMAD email. If there is no DHMAD account with that email, DHMAD invites the seller to register. An existing seller must have verified their email, or the request returns **400**.
+- **`developerFeePercentage`** (0 to 25): your commission on this escrow, credited to your business when the escrow's money is released. It needs `sellerEmail`: without it, your own business is the seller and a developer fee returns **400**.
+- **`mode`**: `quick` for products, or `standard` with `contractTerms` for services. See [Escrow Modes](/api-reference/escrows/overview#escrow-modes).
+
+Keep each escrow's `id` with the order lines it covers. Each escrow is paid, delivered, completed, refunded or disputed on its own.
+
+## One checkout session per escrow
+
+A [checkout session](/api-reference/checkout-sessions/create-session) belongs to one escrow (`POST /api/v1/escrows/:id/sessions`). The API has no checkout that pays several escrows at once.
+
+For a cart with several sellers, take the buyer through one `accept_pay` session per escrow: create the session for the first escrow with a `redirectUrl` back to your site, and when the buyer comes back, create the session for the next one. Show the buyer which payment they are on, and confirm each escrow from its webhook rather than from the redirect.
+
+## Who pays the fees: `feeBearer`
+
+Each escrow has a DHMAD platform fee and, if you set one, your developer fee. `feeBearer` decides who pays both:
+
+| `feeBearer` | The buyer pays | The seller receives |
+| --- | --- | --- |
+| `seller` (default) | The deal amount | The deal amount minus the platform fee and your developer fee |
+| `buyer` | The deal amount plus the platform fee and your developer fee | The full deal amount |
+
+Show the buyer `buyerFundingTnd` from the create response: it is what they actually pay. See [Fee bearer](/api-reference/escrows/create-escrow#fee-bearer-feebearer).
+
+## The 72-hour hold after payment
+
+The seller's money, and your developer fee with it, reach the balances no sooner than **72 hours after the buyer paid**, even when the buyer completes the escrow earlier. The escrow still becomes `completed` at once, so `completed` does not mean the seller has been paid. Read `paymentHoldUntil` and `fundsReleased` on [Get Escrow](/api-reference/escrows/get-escrow). See [When the seller receives the money](/api-reference/escrows/overview#when-the-seller-receives-the-money).
+
+## Daily escrow limit
+
+By default a developer account can create **10 escrows a day** through the API, and the charges it creates count toward the same limit. The limit applies to sandbox keys too. Past it, creating an escrow returns **429**:
+
+```json
+{
+  "error": "Rate Limit Exceeded",
+  "message": "You have reached your daily limit of 10 escrows. You can create more escrows tomorrow.",
+  "limit": 10,
+  "count": 10,
+  "remaining": 0
+}
+```
+
+Since one cart can need several escrows, count escrows (one per seller per order), not orders. DHMAD raises the limit on request: write to support@dhmad.tn with your expected daily volume.
+
+## Webhooks
+
+Subscribe to escrow events in the [developer portal](https://developer.dhmad.tn/dashboard/webhooks). You receive them for every escrow created with your API keys, even though the seller is a third party. See the [Webhooks guide](/guides/webhooks).
+
+## Related
+
+- [Create Escrow](/api-reference/escrows/create-escrow): every field and error
+- [Checkout Sessions guide](/guides/checkout-sessions): redirects and allowed URLs
+- [KYC for Marketplaces](/guides/kyc-for-marketplaces): verify sellers before they join DHMAD
+- [Your Business Account](/developer-portal/business-account): where your commissions go and how to go live

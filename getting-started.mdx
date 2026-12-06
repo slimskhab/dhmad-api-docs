@@ -7,50 +7,32 @@ This guide will walk you through setting up your developer account and making yo
 
 ## Step 1: Create a Developer Account
 
-1. Visit the [Developer Portal](https://developer.dhmad.tn/apply)
-2. Fill out the application form with:
-   - Company information
-   - Contact details
-   - Project description
-   - Expected transaction volume
-3. Submit your application
+1. Open [developer.dhmad.tn/apply](https://developer.dhmad.tn/apply)
+2. Enter your project or company name and accept the developer platform terms
+3. Click **Continue with DHMAD** and sign in with your DHMAD account (or create one on dhmad.tn)
 
-<Warning>
-  Applications are reviewed by our team. You'll receive an email once your application is approved.
-</Warning>
+You are back in the developer portal with a developer account and sandbox access. There is no application to review and no separate portal password. See [Create Your Developer Account](/developer-portal/account-setup) for details.
 
-## Step 2: Set Up Your Account
+## Step 2: Know Your Business Account
 
-Once approved, you'll receive an email with a setup link:
+Your developer account belongs to a business account that you own: the one business you already own on dhmad.tn with no developer account, or a new one created at sign-up. The business is the seller when you create an escrow for yourself, the payee of your charges, and the receiver of your developer fees. Only its owner, you, can sign in to the portal.
 
-1. Click the setup link in your email
-2. Create your developer account password
-3. Choose a username
-4. Complete your account setup
+See [Your Business Account](/developer-portal/business-account).
 
-## Step 3: Associate User Account
+## Step 3: Build in Sandbox, Then Go Live
 
-To use the API, you need to associate your developer account with a user account:
+Sandbox keys work right away, so build and test there first. Live keys (`sk_live_`) need a verified business:
 
-1. Log into the [Developer Dashboard](https://developer.dhmad.tn/dashboard)
-2. Click "Associate User Account"
-3. Enter the email address of your DHMAD user account
-4. Check your email and click the verification link
-5. Your accounts are now associated
+- KYB approved (it starts with the owner's identity verification on dhmad.tn)
+- Billing details complete: billing address and matricule fiscal
 
-<Warning>
-  The user account must have email verification completed before you can create escrows via the API.
-</Warning>
-
-<Info>
-  The user account is used for creating escrows and managing transactions. Make sure you have a DHMAD user account before associating.
-</Info>
+You complete both in Business settings on dhmad.tn. The portal's **Business** page shows what is still missing. See [Going live](/developer-portal/business-account#going-live).
 
 ## Step 4: Generate API Keys
 
 1. Navigate to the [API Keys section](https://developer.dhmad.tn/dashboard) in your dashboard
 2. Click "Create API Key"
-3. Give your key a descriptive name (e.g., "Production App")
+3. Give your key a descriptive name (e.g., "Staging App") and choose the **Sandbox** environment. **Live** keys can be created once your business is verified.
 4. Copy your API key immediately - it won't be shown again!
 
 <Warning>

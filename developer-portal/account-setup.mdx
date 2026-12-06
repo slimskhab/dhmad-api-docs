@@ -1,105 +1,53 @@
 ---
-title: Account Setup
-description: Complete your developer account setup
+title: Create Your Developer Account
+description: Sign in with DHMAD to create a developer account and start in sandbox
 ---
 
-After your developer application is approved, you'll receive an email with a setup link to complete your account.
+A developer account is free and self-serve. There is no application to wait for and no separate portal password: you sign in with your DHMAD account, and sandbox is ready as soon as you are back in the portal.
 
-## Setup Process
+## Create the account
 
-### Step 1: Receive Approval Email
+1. Open [developer.dhmad.tn/apply](https://developer.dhmad.tn/apply).
+2. Enter your **project or company name** (2 to 120 characters). Buyers see it at checkout, and you can change it later.
+3. Accept the developer platform terms and click **Continue with DHMAD**.
+4. Sign in with your DHMAD account on dhmad.tn, or create one there.
+5. You are taken back to the developer portal. Your developer account now exists and you can create sandbox keys.
 
-Once your application is approved, you'll receive an email containing:
-- Congratulations message
-- Setup link (valid for 30 days)
-- Instructions for next steps
+Signing up again with the same DHMAD account opens the developer account you already have.
 
-### Step 2: Click Setup Link
+## What the sign-up creates
 
-Click the setup link in your email. This will take you to the account setup page.
+- **A developer account** that uses your DHMAD account's email address.
+- **A business account that you own.** If you already own exactly one business on dhmad.tn that has no developer account, the sign-up uses it, and keeps its verification. Otherwise it creates a new business for the developer account.
+- **Sandbox access.** Create `sk_sandbox_` keys right away and test with no real money. See the [Sandbox guide](/guides/sandbox).
 
-### Step 3: Complete Account Details
+The business is the seller of the escrows you create for yourself, the payee of your charges, and the receiver of your developer fees. See [Your Business Account](/developer-portal/business-account).
 
-You'll need to provide:
+## Sign in later
 
-- **Username**: Choose a unique username (4-20 characters, alphanumeric only)
-- **Password**: Create a strong password
-- **Confirm Password**: Re-enter your password
+Go to [developer.dhmad.tn/login](https://developer.dhmad.tn/login) and click **Sign in with DHMAD**. Only the DHMAD account that owns the developer account's business can sign in.
 
-<Info>
-  Your contact name and email are pre-filled from your application and cannot be changed during setup.
-</Info>
+## Invitation links
 
-### Step 4: Submit
+If DHMAD sent you an invitation link, open it and sign in with DHMAD. This activates the developer account that was prepared for you, with the same business and sandbox access.
 
-Click "Create Account" to complete the setup.
+## Go live
 
-## Setup Requirements
-
-### Username Rules
-
-- 4-20 characters
-- Alphanumeric only (letters and numbers)
-- No spaces or special characters
-- Must be unique
-
-### Password Requirements
-
-- Minimum 8 characters
-- At least one uppercase letter
-- At least one lowercase letter
-- At least one number
-- At least one special character
-
-## After Setup
-
-Once your account is created:
-
-1. You'll be automatically logged in
-2. You can access the [Developer Dashboard](https://developer.dhmad.tn/dashboard)
-3. You can start creating API keys
-4. You can associate your user account
+Live keys (`sk_live_`) and live API calls need a verified business: KYB approved and billing details complete. Until then you keep full use of sandbox. See [Going live](/developer-portal/business-account#going-live).
 
 ## Troubleshooting
 
-### "Invalid Setup Link"
+### "This DHMAD account has no developer account yet"
 
-- Check that the link hasn't expired (30 days)
-- Verify the link was copied completely
-- Request a new setup email from the admin
+You clicked **Sign in with DHMAD** on the login page with a DHMAD account that owns no developer account. Create one at [developer.dhmad.tn/apply](https://developer.dhmad.tn/apply), or sign in with the DHMAD account that owns the developer account.
 
-### "Username Already Taken"
+### "A developer account already uses this email address"
 
-- Choose a different username
-- Try adding numbers or variations
-- Contact support if you believe there's an error
-
-### "Password Doesn't Meet Requirements"
-
-- Review the password requirements
-- Ensure all requirements are met
-- Use a password manager for strong passwords
-
-## Resending Setup Email
-
-If your setup link expires:
-
-1. Contact support@dhmad.tn
-2. Provide your application email
-3. Request a new setup link
-4. An admin can resend the email
+An older developer account, created before sign-up moved to DHMAD accounts, already uses your DHMAD account's email address. Contact support@dhmad.tn to recover it.
 
 ## Next Steps
 
-After completing setup:
-
-- **[Associate User Account](/developer-portal/associating-accounts)** - Link to a user account
-- **[Create API Keys](/guides/api-keys)** - Generate your first API key
-- **[Read Documentation](/introduction)** - Learn about the API
-- **[Make First Request](/quickstart)** - Start integrating
-
----
-
-<Warning>
-  Setup links expire after 30 days. Complete your account setup as soon as possible after receiving the approval email.
-</Warning>
+- **[Create API Keys](/guides/api-keys)**: generate your first sandbox key
+- **[Quickstart](/quickstart)**: create your first escrow
+- **[Multi-seller Marketplaces](/guides/multi-seller-marketplaces)**: pay several sellers and take a commission
+- **[Your Business Account](/developer-portal/business-account)**: what your business is used for and how to go live

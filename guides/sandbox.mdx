@@ -47,13 +47,12 @@ API keys are **environment-specific**. You must use the correct key for the API 
 ### Getting Sandbox API Keys
 
 1. Open the developer portal: [developer.dhmad.tn](https://developer.dhmad.tn)
-2. Sign up or log in
-3. [Associate your developer account](/developer-portal/associating-accounts) with a user account (use a test user on sandbox.dhmad.tn)
-4. Go to **API Keys** and click **Create API Key**
-5. Select **Sandbox** as the environment when creating the key. Keys created with the sandbox environment are **sandbox keys** (`sk_sandbox_...`). Use them only with `https://sandbox.dhmad.tn/api`.
+2. [Create your developer account](/developer-portal/account-setup) or sign in with your DHMAD account
+3. Go to **API Keys** and click **Create API Key**
+4. Select **Sandbox** as the environment when creating the key. Keys created with the sandbox environment are **sandbox keys** (`sk_sandbox_...`). Use them only with `https://sandbox.dhmad.tn/api`.
 
 <Info>
-  Sandbox and production have **separate accounts and data**. You need a user account on **sandbox.dhmad.tn** to test with sandbox API keys, but you create the sandbox API keys in the regular developer portal at **developer.dhmad.tn**.
+  Sandbox and production have **separate user accounts and data**. The buyers and third-party sellers in your tests sign in on **sandbox.dhmad.tn**. Your developer account and its sandbox API keys are managed in the regular developer portal at **developer.dhmad.tn**, and sandbox uses a test copy of your business.
 </Info>
 
 ## Sandbox Base URL
@@ -172,10 +171,10 @@ This helps avoid confusion with the live site.
 
 When you are ready to go live:
 
-1. Get **live** API keys from the **production** developer portal: [developer.dhmad.tn](https://developer.dhmad.tn)
-2. Change your app’s API base URL from `https://sandbox.dhmad.tn/api` to `https://dhmad.tn/api`
-3. Replace `sk_sandbox_...` with `sk_live_...` in your config/secrets
-4. Ensure your production developer account is [associated](/developer-portal/associating-accounts) with the correct production user account
+1. [Verify your business](/developer-portal/business-account#going-live): KYB approved and billing details complete on dhmad.tn
+2. Get **live** API keys from the **production** developer portal: [developer.dhmad.tn](https://developer.dhmad.tn)
+3. Change your app’s API base URL from `https://sandbox.dhmad.tn/api` to `https://dhmad.tn/api`
+4. Replace `sk_sandbox_...` with `sk_live_...` in your config/secrets
 
 <Warning>
   Double-check base URL and key prefix before switching. Using a sandbox key in production (or vice versa) will result in `401 Unauthorized`.

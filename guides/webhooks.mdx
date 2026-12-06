@@ -1793,11 +1793,11 @@ Delete webhooks you no longer need. Remember, you can only have 2 webhooks maxim
 ---
 
 <Info>
-  Webhooks are delivered for escrows where your associated user account is the
-  seller or buyer, **or** for escrows created through your developer account via
-  the API (tracked by `createdByDeveloper`). This means if you create escrows
-  with a `sellerEmail`, you'll still receive webhook notifications for those
-  escrows.
+  Webhooks are delivered for escrows created through your developer account via
+  the API (tracked by `createdByDeveloper`), escrows where your business is the
+  seller, and escrows where the business owner's DHMAD account is the seller or
+  buyer. This means if you create escrows with a `sellerEmail`, you'll still
+  receive webhook notifications for those escrows.
 </Info>
 
 <Warning>

@@ -136,7 +136,16 @@ All fields are optional, but at least one must be provided.
 ```json
 {
   "error": "Forbidden",
-  "message": "Developer account must be associated with a user account. Please associate your account in the developer dashboard."
+  "message": "You do not have access to this escrow. You can only access escrows created by your developer account, where your business is the seller, or where you are a party."
+}
+```
+
+An escrow you did not create, where you are the buyer, returns:
+
+```json
+{
+  "error": "Forbidden",
+  "message": "Only the seller can update this escrow"
 }
 ```
 

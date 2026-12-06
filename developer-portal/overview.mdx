@@ -7,7 +7,7 @@ The DHMAD Developer Portal is your central hub for managing your API integration
 
 ## Accessing the Portal
 
-Visit [developer.dhmad.tn](https://developer.dhmad.tn) to access the developer portal.
+Visit [developer.dhmad.tn](https://developer.dhmad.tn) and click **Sign in with DHMAD**. You use your DHMAD account: the portal has no password of its own. New here? [Create your developer account](/developer-portal/account-setup) first; it takes a minute and opens sandbox right away.
 
 ## Features
 
@@ -18,8 +18,8 @@ Visit [developer.dhmad.tn](https://developer.dhmad.tn) to access the developer p
   <Card title="OAuth Credentials" icon="plug">
     View and manage OAuth client credentials
   </Card>
-  <Card title="Account Association" icon="link">
-    Link your developer account to user accounts
+  <Card title="Business Account" icon="building">
+    Your business's details, verification status and go-live checklist
   </Card>
   <Card title="API Explorer" icon="code">
     Interactive Swagger UI to test all API endpoints
@@ -40,12 +40,12 @@ Visit [developer.dhmad.tn](https://developer.dhmad.tn) to access the developer p
 
 ## Getting Started
 
-1. **[Apply for Access](/getting-started)** - Submit your developer application
-2. **[Set Up Account](/developer-portal/account-setup)** - Complete account setup after approval
-3. **[Associate Account](/developer-portal/associating-accounts)** - Link to a user account
-4. **[Generate API Keys](/guides/api-keys)** - Create your first API key
-5. **[Start Building](/quickstart)** - Make your first API call
-6. **[KYC for marketplaces](/guides/kyc-for-marketplaces)** - Verify users before they join DHMAD (optional)
+1. **[Create Your Developer Account](/developer-portal/account-setup)** - Sign in with DHMAD; sandbox opens right away
+2. **[Generate API Keys](/guides/api-keys)** - Create your first sandbox key
+3. **[Start Building](/quickstart)** - Make your first API call
+4. **[Go Live](/developer-portal/business-account#going-live)** - Verify your business, then create live keys
+5. **[KYC for marketplaces](/guides/kyc-for-marketplaces)** - Verify users before they join DHMAD (optional)
+6. **[Multi-seller Marketplaces](/guides/multi-seller-marketplaces)** - Pay several sellers and take a commission (optional)
 
 ## Dashboard Sections
 
@@ -64,12 +64,12 @@ Manage OAuth integration:
 - Configure redirect URIs
 - Regenerate secrets
 
-### User Account Association
+### Business
 
-Link accounts:
-- Associate developer account with user account
-- View associated account details
-- Remove association if needed
+Your [business account](/developer-portal/business-account):
+- Company details and KYB status
+- The steps still missing before you can go live
+- Links to Business settings on dhmad.tn, where details are edited
 
 ### API Explorer
 
@@ -84,19 +84,15 @@ Access the [API Explorer](https://developer.dhmad.tn/dashboard/api-explorer) fro
 
 ## Account Management
 
-### Profile Settings
+### Settings
 
-Update your developer profile:
-- Company information
-- Contact details
-- Website
+- Application name shown on escrows created through your app, and the logo on DHMAD hosted checkout pages
+- Allowed redirect URLs for checkout sessions and identity verifications
+- The DHMAD account that owns the developer account
 
 ### Security
 
-Manage account security:
-- Change password
-- View login history
-- Manage sessions
+You sign in with your DHMAD account, so its password, passkeys and two-step verification are managed on dhmad.tn. Live changes that create or reveal a secret (live API keys, OAuth client secrets, webhook URLs) ask the owner to confirm with their passkey, an emailed code or their authenticator app.
 
 ## Support Resources
 
@@ -108,5 +104,5 @@ Manage account security:
 ---
 
 <Info>
-  The developer portal is separate from the main DHMAD website. You need separate accounts for each.
+  The developer portal is separate from the main DHMAD website, but you use the same DHMAD account for both. Only the owner of the developer account's business can sign in. See [Your Business Account](/developer-portal/business-account#who-can-sign-in).
 </Info>

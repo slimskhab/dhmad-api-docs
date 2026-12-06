@@ -7,7 +7,7 @@ description: Fetch purchase proof with viewable attachment URLs
 
 Returns the proof lifecycle for **Quick Escrow with Proof** escrows, including time-limited **`viewUrl`** links you can show on your site. Raw S3 keys are never returned.
 
-Only available when the escrow was created with `fulfillmentPolicy.type: "purchase_proof_required"`. Requires API key access to the escrow (you created it or your associated user is buyer/seller).
+Only available when the escrow was created with `fulfillmentPolicy.type: "purchase_proof_required"`. Requires API key access to the escrow (created with your API keys, your business is the seller, or the business owner's DHMAD account is buyer or seller).
 
 <RequestExample>
 ```bash cURL

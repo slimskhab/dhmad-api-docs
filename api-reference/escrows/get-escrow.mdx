@@ -5,7 +5,7 @@ description: Get detailed information about a specific escrow
 
 <Endpoint method="GET" path="/api/v1/escrows/:id" />
 
-Get detailed information about a specific escrow, including **contract signature status** (whether the seller and buyer have signed the contract). Only accessible if you created the escrow or your associated user account is the seller or buyer.
+Get detailed information about a specific escrow, including **contract signature status** (whether the seller and buyer have signed the contract). Only accessible if the escrow was created with your API keys, your business is the seller, or the business owner's DHMAD account is the seller or buyer.
 
 A [charge](/api-reference/charges/overview) id returns **404** (`Escrow not found. Use GET /v1/charges/:id for charges.`). Use [Get Charge](/api-reference/charges/get-charge) instead.
 
@@ -413,5 +413,5 @@ This error occurs if the escrow ID doesn't exist, or if the id is a [charge](/ap
 ---
 
 <Info>
-  You can only access escrows where your associated user account is the seller or buyer. If you try to access an escrow you're not involved in, you'll receive a 403 Forbidden error.
+  You can only access escrows created with your API keys, escrows where your business is the seller, and escrows where the business owner's DHMAD account is the seller or buyer. Any other escrow returns 403 Forbidden.
 </Info>

@@ -114,21 +114,12 @@ const data = await response.json();
 
 ### 403 Forbidden
 
-**No Associated User Account**
-
-```json
-{
-  "error": "Forbidden",
-  "message": "Developer account must be associated with a user account. Please associate your account in the developer dashboard."
-}
-```
-
 **Not Your Escrow**
 
 ```json
 {
   "error": "Forbidden",
-  "message": "You do not have access to this escrow. You can only view escrows where you are the seller or buyer."
+  "message": "You do not have access to this escrow. You can only access escrows created by your developer account, where your business is the seller, or where you are a party."
 }
 ```
 

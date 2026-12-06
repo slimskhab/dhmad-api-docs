@@ -111,6 +111,7 @@
             "pages": [
               "guides/sandbox",
               "guides/kyc-for-marketplaces",
+              "guides/multi-seller-marketplaces",
               "guides/oauth-setup",
               "guides/checkout-sessions",
               "guides/quick-escrow-with-proof",
@@ -127,7 +128,7 @@
             "pages": [
               "developer-portal/overview",
               "developer-portal/account-setup",
-              "developer-portal/associating-accounts",
+              "developer-portal/business-account",
               "developer-portal/signature-management"
             ]
           }
@@ -195,5 +196,11 @@
   },
   "fonts": {
     "family": "Space Grotesk"
-  }
+  },
+  "redirects": [
+    {
+      "source": "/developer-portal/associating-accounts",
+      "destination": "/developer-portal/business-account"
+    }
+  ]
 }
