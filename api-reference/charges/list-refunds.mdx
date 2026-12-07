@@ -11,7 +11,7 @@ A refund DHMAD made on your behalf, for example when your customer asked DHMAD f
 
 `GET /api/v1/charges/:id/refunds/:refundId` returns a single refund as `{ "refund": { … } }`, or **404** when the charge has no refund with that id.
 
-[Get Charge](/api-reference/charges/get-charge) also reports the totals: `amount` (originally paid), `amountRefunded`, `amountRefundable`, and `refundStatus` (`none`, `partial`, or `full`). A charge fully refunded during the hold has `status: "cancelled"`; one refunded after release keeps `status: "completed"` with `refundStatus: "full"`.
+[Get Charge](/api-reference/charges/get-charge) also reports the totals: `amount` (originally paid), `amountRefunded`, `amountRefundable`, and `refundStatus` (`none`, `partial`, or `full`). A charge fully refunded while its payment was still held has `status: "cancelled"`; one refunded after release keeps `status: "completed"` with `refundStatus: "full"`.
 
 <RequestExample>
 ```bash cURL
@@ -41,7 +41,7 @@ const { refunds } = await response.json();
       "amountTnd": 20,
       "payerAmountTnd": 20,
       "feeRefundedTnd": 0,
-      "source": "hold",
+      "source": "balance",
       "isFull": false,
       "reason": "requested_by_customer",
       "status": "succeeded",

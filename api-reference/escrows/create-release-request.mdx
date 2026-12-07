@@ -11,7 +11,7 @@ You can call this **on the seller's behalf** when your application created the e
 
 **What the client can do:**
 
-- **Approve** — the period is approved and paid to the seller's DHMAD balance: at once if the escrow's last payment (the first payment or an `add_funds` top-up) was at least 72 hours ago, otherwise when that [72-hour payment hold](/guides/progressive-release#the-72-hour-payment-hold) ends (`approve_release` checkout session).
+- **Approve** — the period is approved and paid to the seller's DHMAD balance at once, unless a [card hold or a review](/guides/progressive-release#when-a-payout-waits) keeps it back (`approve_release` checkout session).
 - **Reject** — a dispute is opened for *that period only*. The amount stays reserved and protected while DHMAD reviews it; later periods keep running normally (`reject_release` checkout session).
 - **Nothing** — the request auto-approves at the deadline and is paid the same way.
 
@@ -146,7 +146,7 @@ const data = await response.json();
 </ParamField>
 
 <ParamField response="releaseRequest.approvalDeadline" type="string">
-  ISO timestamp. The request auto-approves after this instant unless decided first. It is then paid to the seller, or when the escrow's 72-hour payment hold ends.
+  ISO timestamp. The request auto-approves after this instant unless decided first. It is then paid to the seller the same way.
 </ParamField>
 
 <ParamField response="releaseRequest.status" type="string">

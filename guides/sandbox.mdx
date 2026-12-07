@@ -107,7 +107,7 @@ On the sandbox, `POST /api/v1/sandbox/charges/:id/simulate` plays what a payer w
   What happens:
 
   - `proof_submitted`: the payer submits a bank-transfer proof. The charge stays `pending`.
-  - `proof_approved`: the proof is approved. The charge is paid and completed as after a real payment (`charge.status.updated`), and its 72-hour hold starts.
+  - `proof_approved`: the proof is approved. The charge is paid and completed as after a real payment (`charge.status.updated`), and its money reaches your sandbox balance (`charge.funds.released`).
   - `proof_rejected`: the pending proof is rejected (`escrow.deposit_proof.rejected`).
   - `dispute_opened`: a guest payer opens a dispute on the charge, as from the payment's protect page (`charge.dispute.opened`, then `dispute.opened`). Needs a paid charge still on hold: run `proof_approved` first. The dispute's `reasonCode` is `not_received` and its `merchantContact` is `no_reply`.
   - `dispute_payer_message`: the payer writes on the open dispute (`dispute.message.created`).

@@ -58,8 +58,8 @@ charge = response.json()['charge']
     "createdAt": "2026-01-15T10:00:00Z",
     "fundsStatus": "disputed",
     "protectionUntil": "2026-01-18T10:12:00Z",
-    "fundsReleased": false,
-    "fundsReleasedAt": null,
+    "fundsReleased": true,
+    "fundsReleasedAt": "2026-01-15T10:12:01Z",
     "sessionId": null,
     "url": null,
     "expiresAt": null,
@@ -96,7 +96,11 @@ charge = response.json()['charge']
 ## Funds, refunds and disputes
 
 <ParamField response="charge.fundsStatus" type="string">
-  Where the payment is: `held` (the 72-hour hold, until `protectionUntil`), `releasing`, `released` (in your wallet), `disputed` (the payer opened a dispute; the release waits), or `refunded` (fully refunded during the hold).
+  Where the payment is: `released` (in your balance, usually right after payment), `held` (paid but waiting at DHMAD: a card hold or a review, see [When the money reaches you](/api-reference/charges/overview#when-the-money-reaches-you)), `releasing` (being credited right now), `disputed` (the payer opened a dispute; money already in your balance stays there), or `refunded` (fully refunded while it was held).
+</ParamField>
+
+<ParamField response="charge.protectionUntil" type="string|null">
+  Until when the payer can open a dispute with DHMAD (ISO 8601): 72 hours after payment, or the end of the card hold when the card's bank did not protect the payment. It is not when the money reaches you: read `fundsReleased` and `fundsReleasedAt` for that.
 </ParamField>
 
 <ParamField response="charge.amount" type="number">

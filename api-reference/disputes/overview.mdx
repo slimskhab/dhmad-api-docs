@@ -32,17 +32,17 @@ You do not see disputes on escrows you created through the API for another selle
 
 | `kind` | What happened | Who decides |
 |---|---|---|
-| `charge_dispute` | The payer opened a dispute with DHMAD on a charge, during the 72-hour hold | You and the payer, for 20 days. Then DHMAD, if one of you asks |
+| `charge_dispute` | The payer opened a dispute with DHMAD on a charge, within 72 hours of paying | You and the payer, for 20 days. Then DHMAD, if one of you asks |
 | `chargeback` | The payer disputed a card or PayPal payment with PayPal or their bank | The card issuer, through PayPal. You contest or accept |
 | `escrow_dispute` | A dispute on an escrow you sold, or the buyer rejected one period of a [progressive-release](/guides/progressive-release) escrow | DHMAD |
 
 ### Charge disputes
 
-Charge disputes work like PayPal's: the payment stays held, you and the payer talk it out, and DHMAD decides only if one of you asks.
+Charge disputes work like PayPal's: you and the payer talk it out, and DHMAD decides only if one of you asks. The payment is usually already in your balance; a refund that ends the dispute comes out of it.
 
 1. When the payer opens a dispute, the two of you have **20 days** to settle it on the dispute thread. Messages on the thread never move or reset this deadline (`deadlines.closesAt`). You can [accept the dispute](/api-reference/charges/accept-dispute), which refunds the payer in full, at any time.
-2. Before the 20 days end, either side can **ask DHMAD to decide** ([Escalate Dispute](/api-reference/disputes/escalate-dispute), or a button on the dispute thread and on the payer's protect page). You then have **7 days** to send DHMAD your side on the thread (`deadlines.merchantReplyBy`). If you don't, DHMAD refunds the payer in full. Once your side is in, DHMAD decides and either refunds the payer or releases the payment to you.
-3. If nobody asks DHMAD to decide within the 20 days, the dispute closes and the payment is released to your wallet.
+2. Before the 20 days end, either side can **ask DHMAD to decide** ([Escalate Dispute](/api-reference/disputes/escalate-dispute), or a button on the dispute thread and on the payer's protect page). You then have **7 days** to send DHMAD your side on the thread (`deadlines.merchantReplyBy`). If you don't, DHMAD refunds the payer in full. Once your side is in, DHMAD decides and either refunds the payer or closes the dispute in your favour.
+3. If nobody asks DHMAD to decide within the 20 days, the dispute closes in your favour: the payment stays in your balance (or is released to it, if it was still held).
 
 DHMAD can also take a dispute for review at any time (`deadlines.escalatedBy: "support"`). See also [Dispute deadline](/api-reference/charges/accept-dispute#dispute-deadline).
 

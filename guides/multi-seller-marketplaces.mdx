@@ -56,9 +56,9 @@ Each escrow has a DHMAD platform fee and, if you set one, your developer fee. `f
 
 Show the buyer `buyerFundingTnd` from the create response: it is what they actually pay. See [Fee bearer](/api-reference/escrows/create-escrow#fee-bearer-feebearer).
 
-## The 72-hour hold after payment
+## When the seller is paid
 
-The seller's money, and your developer fee with it, reach the balances no sooner than **72 hours after the buyer paid**, even when the buyer completes the escrow earlier. The escrow still becomes `completed` at once, so `completed` does not mean the seller has been paid. Read `paymentHoldUntil` and `fundsReleased` on [Get Escrow](/api-reference/escrows/get-escrow). See [When the seller receives the money](/api-reference/escrows/overview#when-the-seller-receives-the-money).
+The seller's money, and your developer fee with it, reach the balances as soon as the buyer releases the escrow or it auto-completes. A card the bank did not protect (no 3-D Secure) or a review of the seller's account can keep it back: the escrow still becomes `completed` at once, but `fundsReleased` stays `false` until the money moves. Read `fundsReleased` (and `cardHoldUntil`) on [Get Escrow](/api-reference/escrows/get-escrow) before you tell the seller they were paid. See [When the seller receives the money](/api-reference/escrows/overview#when-the-seller-receives-the-money).
 
 ## Daily escrow limit
 

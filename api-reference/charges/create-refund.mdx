@@ -11,10 +11,10 @@ Refund the payer of a charge. `:id` accepts the DHMAD charge id or your `merchan
 
 | When you refund | Taken from | DHMAD fee |
 |---|---|---|
-| During the 72-hour hold (`fundsStatus: "held"`) | The held payment — nothing has reached your wallet yet | Waived on the refunded part |
-| After release (`fundsStatus: "released"`) | Your business's available balance | Kept |
+| Usually (`fundsStatus: "released"`): the money reached your balance when the payment was confirmed | Your business's available balance | Kept |
+| While the payment is still held (`fundsStatus: "held"`: a [card hold or a review](/api-reference/charges/overview#when-the-money-reaches-you)) | The held payment | Waived on the refunded part |
 
-If your available balance cannot cover a refund after release, the request fails with **400** `REFUND_AMOUNT_EXCEEDS_BALANCE` (it includes `availableTnd` and `shortfallTnd`). Charges can be refunded up to **90 days** after payment.
+If your available balance cannot cover the refund, the request fails with **400** `REFUND_AMOUNT_EXCEEDS_BALANCE` (it includes `availableTnd` and `shortfallTnd`), or **409** `MERCHANT_BALANCE_INSUFFICIENT` when it cannot cover even the smallest partial refund. Your business's balance is paid out to its bank account every morning, so only money received since then is there. If it is not enough, contact DHMAD support: DHMAD can refund the payer on your behalf and take the amount from money that reaches your balance later. Charges can be refunded up to **90 days** after payment.
 
 While the payer has an open dispute (`fundsStatus: "disputed"`), refunds return **409** `CHARGE_DISPUTED`. Accept the dispute with [Accept Dispute](/api-reference/charges/accept-dispute) (or from the dashboard), which refunds the full amount, or let DHMAD resolve it.
 
@@ -107,7 +107,7 @@ const { refund, charge } = await response.json();
     "amountTnd": 20,
     "payerAmountTnd": 20,
     "feeRefundedTnd": 0,
-    "source": "hold",
+    "source": "balance",
     "isFull": false,
     "reason": "requested_by_customer",
     "status": "awaiting_payer_details",
@@ -127,7 +127,7 @@ const { refund, charge } = await response.json();
     "amountRefunded": 20,
     "amountRefundable": 100,
     "refundStatus": "partial",
-    "fundsStatus": "held"
+    "fundsStatus": "released"
   }
 }
 ```
@@ -152,14 +152,14 @@ Errors carry the code in `error` and `code`, with a readable `message` and any d
 | 400 | `REFUND_AMOUNT_INVALID` | Amount missing, zero, or currency mismatch |
 | 400 | `REFUND_AMOUNT_TOO_SMALL` | Partial refund under the minimum |
 | 400 | `REFUND_AMOUNT_EXCEEDS_REFUNDABLE` | More than what is left to refund |
-| 400 | `REFUND_AMOUNT_EXCEEDS_BALANCE` | After release: more than your available balance |
+| 400 | `REFUND_AMOUNT_EXCEEDS_BALANCE` | More than your available balance |
 | 404 | `CHARGE_NOT_FOUND` | No charge with this id / reference for your account |
 | 409 | `CHARGE_NOT_PAID` | The charge was never paid |
 | 409 | `CHARGE_FULLY_REFUNDED` | Nothing left to refund |
 | 409 | `CHARGE_DISPUTED` | The payer has an open dispute — [accept it](/api-reference/charges/accept-dispute) to refund in full |
-| 409 | `CHARGE_RELEASE_IN_PROGRESS` | Funds are moving to your wallet; retry in a minute |
+| 409 | `CHARGE_RELEASE_IN_PROGRESS` | Funds are being credited to your balance; retry in a minute |
 | 409 | `CHARGE_UNDER_REVIEW` / `CHARGE_SETTLEMENT_PENDING` | Contact DHMAD support |
 | 409 | `CHARGE_REFUND_WINDOW_EXPIRED` | More than 90 days after payment |
-| 409 | `MERCHANT_BALANCE_INSUFFICIENT` | After release: your balance cannot fund even the minimum refund |
+| 409 | `MERCHANT_BALANCE_INSUFFICIENT` | Your balance cannot fund even the minimum refund |
 | 409 | `CHARGE_STATE_CHANGED` | The charge changed during the request; fetch it and retry |
 | 409 | `IDEMPOTENCY_KEY_REUSED` | Key reused with a different request |

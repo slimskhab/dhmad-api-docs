@@ -211,7 +211,7 @@ Yes. Use your sandbox API key (`sk_sandbox_*`) and the sandbox base URL. The che
 
 ### What about charges (credits, top-ups, public pay links)?
 
-Use **[POST /charges](/api-reference/charges/create-charge)**. That call already returns a public checkout URL — do not create an escrow checkout session on a charge id (**409** `CHARGE_NOT_AN_ESCROW`). Payment completes in one step; the money reaches your wallet 72 hours later unless the payer opens a dispute. Subscribe to **`charge.status.updated`**. See [Charges](/api-reference/charges/overview).
+Use **[POST /charges](/api-reference/charges/create-charge)**. That call already returns a public checkout URL — do not create an escrow checkout session on a charge id (**409** `CHARGE_NOT_AN_ESCROW`). Payment completes in one step, and the money reaches your business balance at once. Subscribe to **`charge.status.updated`**. See [Charges](/api-reference/charges/overview).
 
 ### Can the buyer release funds without the seller delivering?
 
