@@ -27,7 +27,7 @@ Platform fees (and any developer fee) can be paid by either party:
 | `seller` (default) | Deal amount (`amountTnd`) | Deal amount minus platform + developer fees |
 | `buyer` | Deal amount + platform + developer fees | Full deal amount |
 
-Use `buyerFundingTnd` (returned on create/get) when sizing wallet locks, checkout amounts, and KYC thresholds — not `amountTnd` alone when `feeBearer` is `buyer`. Cancel / full refunds return the buyer’s full funding, including fees when the buyer bore them.
+Use `buyerFundingTnd` (returned on create/get) when sizing the amount reserved from a balance, checkout amounts, and KYC thresholds — not `amountTnd` alone when `feeBearer` is `buyer`. Cancel / full refunds return the buyer’s full funding, including fees when the buyer bore them.
 
 <RequestExample>
 ```bash cURL

@@ -43,10 +43,10 @@ Use Checkout Sessions when your integration needs a user to perform one of these
     Redirect the **seller** to accept a pending buyer cancellation request and finalize the refund.
   </Card>
   <Card title="Add Funds" icon="plus">
-    Redirect the **buyer** to add more wallet funds into a **paid or delivered** escrow (fees apply to the added amount only). Not available for guest-checkout escrows.
+    Redirect the **buyer** to add more money from their DHMAD balance into a **paid or delivered** escrow (fees apply to the added amount only). Not available for guest-checkout escrows.
   </Card>
   <Card title="Refund Funds" icon="rotate-left">
-    Redirect the **seller** to refund part or all of the remaining ledger balance to the buyer's wallet. Refunding the full remaining balance cancels the escrow. Not available for guest-checkout escrows.
+    Redirect the **seller** to refund part or all of the remaining ledger balance to the buyer's DHMAD balance. Refunding the full remaining balance cancels the escrow. Not available for guest-checkout escrows.
   </Card>
   <Card title="Approve Release" icon="circle-check">
     Redirect the **client** to approve a payout request on a [progressive-release](/guides/progressive-release) escrow. The billing period is paid to the seller at once, unless a [card hold or a review](/guides/progressive-release#when-a-payout-waits) keeps it back. Pass `metadata.requestId`.

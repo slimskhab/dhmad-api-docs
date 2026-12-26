@@ -164,11 +164,11 @@ Other unknown fields are ignored. Put your own data in `metadata`.
 
   Any other value is rejected with **400**, except `flouci`: Flouci is no longer offered, but the value is still accepted so older integrations keep creating charges. It is ignored, and a list that names only `flouci` offers `d17` and `virement_bancaire` instead.
 
-  The list only narrows what checkout would offer anyway. Card, PayPal and Apple Pay need the charge to reach the PayPal minimum, and Apple Pay also needs a supported device and browser. Cash collection is only for TND charges paid from Tunisia, within the courier's amount limits. A payer who is signed in to DHMAD can always pay from their DHMAD wallet.
+  The list only narrows what checkout would offer anyway. Card, PayPal and Apple Pay need the charge to reach the PayPal minimum, and Apple Pay also needs a supported device and browser. Cash collection is only for TND charges paid from Tunisia, within the courier's amount limits. A payer who is signed in to DHMAD can always pay from their DHMAD balance.
 </ParamField>
 
 <Tip>
-  If none of the methods you list can be offered for a charge (for example only `paypal` on a charge below the PayPal minimum), a payer without DHMAD wallet funds has no way to pay. Keep a transfer method such as `virement_bancaire` in the list.
+  If none of the methods you list can be offered for a charge (for example only `paypal` on a charge below the PayPal minimum), a payer without a DHMAD balance has no way to pay. Keep a transfer method such as `virement_bancaire` in the list.
 </Tip>
 
 ## Response Fields

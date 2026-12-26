@@ -95,8 +95,8 @@ data = response.json()
   - Targeting the wrong party returns **400** (`CANCELLATION_REQUEST_BUYER_ONLY`, `CANCEL_ESCROW_SELLER_ONLY`, or `CHECKOUT_TARGET_NOT_BUYER` / `CHECKOUT_TARGET_NOT_SELLER`).
 
   **Funds adjustment actions (paid or delivered escrows):**
-  - `add_funds` — **Buyer only.** Target the buyer's email. The buyer adds more money from their DHMAD wallet into the escrow. Fees apply to the **added** amount only. Requires action step-up on checkout. Not supported for escrows paid via guest checkout.
-  - `refund_funds` — **Seller only.** Target the seller's email. The seller refunds part or all of the remaining ledger balance to the buyer's wallet. Refunding the **full** remaining balance cancels the escrow. Requires action step-up on checkout. Not supported for guest-checkout escrows.
+  - `add_funds` — **Buyer only.** Target the buyer's email. The buyer adds more money from their DHMAD balance into the escrow. Fees apply to the **added** amount only. Requires action step-up on checkout. Not supported for escrows paid via guest checkout.
+  - `refund_funds` — **Seller only.** Target the seller's email. The seller refunds part or all of the remaining ledger balance to the buyer's DHMAD balance. Refunding the **full** remaining balance cancels the escrow. Requires action step-up on checkout. Not supported for guest-checkout escrows.
   - Targeting the wrong party returns **400** (`CHECKOUT_TARGET_NOT_BUYER` / `CHECKOUT_TARGET_NOT_SELLER`).
 
   **Progressive release actions ([hourly contracts](/guides/progressive-release), paid escrows):**

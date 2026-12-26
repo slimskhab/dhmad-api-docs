@@ -240,13 +240,13 @@ You can subscribe to the following events:
   </Card>
   <Card title="escrow.funds.added" icon="plus">
     Triggered when the **buyer** adds funds to a paid or delivered escrow
-    (checkout `add_funds` or wallet API). Includes `data.adjustment` with the
+    (checkout `add_funds` or the balance API). Includes `data.adjustment` with the
     added amount and fee deltas. Escrow `amount` / `amountTnd` in the payload
     reflect the new totals.
   </Card>
   <Card title="escrow.funds.refunded" icon="rotate-left">
     Triggered when the **seller** refunds funds to the buyer (checkout
-    `refund_funds` or wallet API). Includes `data.adjustment`. When the full
+    `refund_funds` or the balance API). Includes `data.adjustment`. When the full
     remaining balance is refunded, `adjustment.cancelled` is `true` and an
     `escrow.status.updated` event to `cancelled` is also fired.
   </Card>
@@ -1071,7 +1071,7 @@ Proof payloads include a `proof` object with `phase`, deadlines, `submissions` (
 
 ### escrow.funds.added / escrow.funds.refunded
 
-Sent when the buyer adds funds or the seller refunds funds on a paid/delivered escrow (hosted checkout `add_funds` / `refund_funds`, or the equivalent wallet APIs). The escrow object reflects the updated commercial and ledger amounts.
+Sent when the buyer adds funds or the seller refunds funds on a paid/delivered escrow (hosted checkout `add_funds` / `refund_funds`, or the equivalent balance APIs). The escrow object reflects the updated commercial and ledger amounts.
 
 ```json
 {

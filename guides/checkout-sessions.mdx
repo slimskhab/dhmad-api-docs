@@ -80,13 +80,13 @@ The checkout page shows a summary of the escrow: amount, **platform service fee*
 
 On a public checkout URL — including [charges](/api-reference/charges/overview) and guest `accept_pay` — the payer can pay **without** creating an account. They pick a payment method (e.g. bank transfer, D17, PayPal), complete the payment using the instructions shown, and upload a proof file when the method requires it. An **admin must approve** the proof; only then does the payment move to `paid`. For charges, subscribe to **`charge.status.updated`**. For escrows, rely on **`escrow.status.updated`**.
 
-- **Funds are not held in a DHMAD buyer wallet** for this path until the proof is approved; cancellation and refunds follow DHMAD’s guest-checkout rules (your app should not assume an automatic wallet refund to the buyer).
+- **Funds are not held in the buyer's DHMAD balance** for this path until the proof is approved; cancellation and refunds follow DHMAD’s guest-checkout rules (your app should not assume an automatic refund to the buyer's DHMAD balance).
 - **Sandbox:** the flow may complete without a proof file for faster testing.
 - **Seller cancellation before approval:** pending proofs are closed automatically; you may receive **`escrow.deposit_proof.rejected`** (with a system reason) and a status webhook when the payment becomes `cancelled`. The checkout session may be marked `cancelled`. Treat **webhooks** as the source of truth, not only the browser redirect.
 
 #### Standard flow (logged-in buyer)
 
-When the user is on dhmad.tn/checkout and completes **Accept and pay** under the **standard** path (e.g. **standard** escrow mode, or the buyer is signed in and uses the wallet flow), DHMAD may require them to complete additional steps before the action succeeds:
+When the user is on dhmad.tn/checkout and completes **Accept and pay** under the **standard** path (e.g. **standard** escrow mode, or the buyer is signed in and pays from their DHMAD balance), DHMAD may require them to complete additional steps before the action succeeds:
 
 - **Email verification:** If the buyer has not verified their email, they see an inline **popup** on the same page to enter the verification code (OTP). We send the code when the popup opens; after they enter it and verify, they can click **Confirm & Pay** again. No redirect to profile.
 - **KYC (identity verification):** If the buyer has not completed KYC, they see an inline **Verify identity (KYC)** block on the same page. They can start verification (opens in a new tab); after completing it, they return to the checkout page and can click **Confirm & Pay** again. No redirect away from checkout.
@@ -245,8 +245,8 @@ For escrows still in **`pending`** status (before payment), use [Cancel Escrow](
 
 While an escrow is **`paid` or `delivered`** (and was **not** funded via guest checkout), parties can adjust the held amount via hosted checkout:
 
-1. **`add_funds`** — Target the **buyer's** email. The buyer adds more money from their DHMAD wallet into the escrow. Fees apply to the **added** amount only. DHMAD requires action step-up (email OTP) on the checkout page.
-2. **`refund_funds`** — Target the **seller's** email. The seller refunds part or all of the remaining ledger balance to the buyer's wallet. Refunding the **full** remaining balance cancels the escrow. Also requires action step-up.
+1. **`add_funds`** — Target the **buyer's** email. The buyer adds more money from their DHMAD balance into the escrow. Fees apply to the **added** amount only. DHMAD requires action step-up (email OTP) on the checkout page.
+2. **`refund_funds`** — Target the **seller's** email. The seller refunds part or all of the remaining ledger balance to the buyer's DHMAD balance. Refunding the **full** remaining balance cancels the escrow. Also requires action step-up.
 
 **Do not mix actions:** targeting the seller for `add_funds` or the buyer for `refund_funds` returns **400**.
 

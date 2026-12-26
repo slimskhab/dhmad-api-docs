@@ -49,7 +49,7 @@ Because of this, always credit from `merchantReference`, never from `receiptEmai
 
 ## Requirements
 
-- Your developer account must have a business account. Funds settle into that business's DHMAD wallet.
+- Your developer account must have a business account. Funds settle into that business's DHMAD balance.
 - In live mode, the business must pass KYB before it can take charges.
 - `redirectUrl` must match one of the allowed redirect URLs in your [Developer Dashboard](https://developer.dhmad.tn/dashboard).
 
@@ -72,7 +72,7 @@ In two cases it waits at DHMAD first, with `fundsStatus: "held"`:
 
 When the wait ends, DHMAD credits your balance automatically, usually within 15 minutes, and sends `charge.funds.released`.
 
-Every morning, DHMAD pays your business's available balance out to its verified company bank account, as if you had requested the payout yourself (not in sandbox, and only while the payout checklist in your DHMAD wallet is complete). Refunds come out of that balance, so keep in mind that the morning payout empties it.
+Every morning, DHMAD pays your business's available balance out to its verified company bank account, as if you had requested the payout yourself (not in sandbox, and only while the payout checklist on your DHMAD Balance page is complete). Refunds come out of that balance, so keep in mind that the morning payout empties it.
 
 ## Refunds
 
